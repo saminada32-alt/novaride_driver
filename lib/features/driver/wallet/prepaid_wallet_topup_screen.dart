@@ -145,7 +145,8 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
                 const SizedBox(height: 20),
                 switch (_method) {
                   _TopupMethod.shamCash => _shamCashPanel(local),
-                  _TopupMethod.bank => _bankPanel(local),
+                  _TopupMethod.bank when _bankEnabled => _bankPanel(local),
+                  _TopupMethod.bank => _shamCashPanel(local),
                   _TopupMethod.cash => _cashPanel(local),
                 },
               ],
@@ -157,7 +158,9 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
     final local = AppLocalizations.of(context)!;
     final options = [
       (_TopupMethod.shamCash, local.shamCash, Icons.phone_android_rounded, Colors.purple),
-      (_TopupMethod.bank, local.bankTransfer, Icons.account_balance_rounded, Colors.blue),
+      // Bank transfers are paused server-side (WALLET_BANK_ENABLED); hide the tab until re-enabled.
+      if (_bankEnabled)
+        (_TopupMethod.bank, local.bankTransfer, Icons.account_balance_rounded, Colors.blue),
       (_TopupMethod.cash, local.cash, Icons.payments_rounded, Colors.green),
     ];
 
@@ -269,7 +272,6 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
                 _accountTarget(sc),
                 local,
               ),
-              _copyRow(local.account, sc['accountName']?.toString() ?? '—', local),
               _copyRow(local.ref, sc['reference']?.toString() ?? '—', local),
               const SizedBox(height: 14),
               Center(
@@ -292,6 +294,8 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
       ],
     );
   }
+
+  bool get _bankEnabled => _instructions?['bankEnabled'] == true;
 
   Widget _bankPanel(AppLocalizations local) {
     final bank = _instructions?['bank'] as Map<String, dynamic>? ?? {};
