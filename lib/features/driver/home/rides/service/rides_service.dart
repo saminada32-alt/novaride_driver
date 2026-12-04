@@ -257,17 +257,6 @@ class DriverRidesService {
     return DriverRideModel.fromJson(_parse(res));
   }
 
-  Future<Map<String, dynamic>> getPoolInfo(int rideId) async {
-    final tok = await _token();
-    if (tok == null) throw Exception('Not authenticated');
-
-    final res = await http
-        .get(Uri.parse('${Api.base}/rides/$rideId/pool'), headers: _auth(tok))
-        .timeout(const Duration(seconds: 10));
-
-    return _parse(res);
-  }
-
   Future<void> rateRide(int rideId, int rating, {String? comment}) async {
     final tok = await _token();
     if (tok == null) throw Exception('Not authenticated');

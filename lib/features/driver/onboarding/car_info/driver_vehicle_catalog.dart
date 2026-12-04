@@ -30,7 +30,6 @@ class DriverVehicleCatalog {
   static final List<DriverVehicleType> fallback = [
     const DriverVehicleType(id: 'car', labelAr: 'سيارة', labelEn: 'Car', icon: Icons.directions_car),
     const DriverVehicleType(id: 'motorcycle', labelAr: 'موتور', labelEn: 'Motorcycle', icon: Icons.motorcycle),
-    const DriverVehicleType(id: 'bike', labelAr: 'دراجة', labelEn: 'Bike', icon: Icons.pedal_bike_rounded),
     const DriverVehicleType(id: 'van', labelAr: 'فان', labelEn: 'Van', icon: Icons.airport_shuttle),
     const DriverVehicleType(id: 'water_tanker', labelAr: 'صهريج مياه', labelEn: 'Water tanker', icon: Icons.water),
     const DriverVehicleType(id: 'moving_truck', labelAr: 'نقل عفش', labelEn: 'Moving truck', icon: Icons.local_shipping),
