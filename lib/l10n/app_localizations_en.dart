@@ -1279,7 +1279,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthly => 'Monthly';
 
   @override
-  String get walletTitle => 'Wallet';
+  String get walletTitle => 'Earnings wallet';
 
   @override
   String get walletAvailable => 'Available balance';
@@ -1644,7 +1644,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpSmsSendFailed => 'Couldn\'t send the SMS — try again shortly';
 
   @override
-  String get prepaidBalanceTitle => 'Wallet';
+  String get prepaidBalanceTitle => 'Top-up balance';
 
   @override
   String get prepaidCurrentBalance => 'Current balance';
@@ -1660,6 +1660,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverFinishCurrentRide => 'Finish your current ride before accepting another one.';
+
+  @override
+  String get driverVehicleMismatch => 'This ride needs a different vehicle type than yours.';
+
+  @override
+  String get shamCashScanQr => 'Scan with the Sham Cash app';
+
+  @override
+  String get shamCashAccountCode => 'Sham Cash account';
 
   @override
   String get prepaidCommissionNote => 'A 10% commission is deducted automatically from your wallet when a ride completes';

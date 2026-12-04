@@ -1,3 +1,4 @@
+import '../../../core/widgets/sham_cash_qr.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -234,6 +235,13 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
     );
   }
 
+  /// The account address when the server has one, else the legacy phone number.
+  String _accountTarget(Map<String, dynamic> sc) {
+    final id = sc['accountId']?.toString().trim() ?? '';
+    if (id.isNotEmpty) return id;
+    return sc['phone']?.toString() ?? '—';
+  }
+
   Widget _shamCashPanel(AppLocalizations local) {
     final sc = _instructions?['shamCash'] as Map<String, dynamic>? ?? {};
     return Column(
@@ -256,9 +264,26 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
                 ],
               ),
               const Divider(height: 28),
-              _copyRow(local.transferTo, sc['phone']?.toString() ?? '—', local),
+              _copyRow(
+                local.shamCashAccountCode,
+                _accountTarget(sc),
+                local,
+              ),
               _copyRow(local.account, sc['accountName']?.toString() ?? '—', local),
               _copyRow(local.ref, sc['reference']?.toString() ?? '—', local),
+              const SizedBox(height: 14),
+              Center(
+                child: Column(
+                  children: [
+                    const ShamCashQr(width: 210),
+                    const SizedBox(height: 8),
+                    Text(
+                      local.shamCashScanQr,
+                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

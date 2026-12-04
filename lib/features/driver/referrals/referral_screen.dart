@@ -1,3 +1,4 @@
+import 'package:novaride_driver/core/utils/api_error_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/utils/currency_utils.dart';
@@ -30,7 +31,7 @@ class _DriverReferralScreenState extends State<DriverReferralScreen> {
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
+          SnackBar(content: Text(localizeApiError(e.toString(), AppLocalizations.of(context)!))),
         );
       }
     }

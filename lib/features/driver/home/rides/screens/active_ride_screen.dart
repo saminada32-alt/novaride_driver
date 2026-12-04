@@ -480,11 +480,12 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
     _pollTimer = Timer.periodic(const Duration(seconds: 15), (_) async {
       if (!mounted) return;
 
-      final rides = await DriverRidesService.instance.getMyRides();
-      final updated = rides.where((r) => r.id == _ride.id).toList();
-
-      if (updated.isNotEmpty && mounted) {
-        _applyRideUpdate(updated.first);
+      // One small request; a failed one just waits for the next tick.
+      try {
+        final latest = await DriverRidesService.instance.getRideById(_ride.id);
+        if (latest != null && mounted) _applyRideUpdate(latest);
+      } catch (e) {
+        debugPrint('Ride poll failed: $e');
       }
     });
   }
@@ -710,14 +711,11 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
     } catch (e) {
       // Status may have saved on server despite side-effect errors
       try {
-        final rides = await DriverRidesService.instance.getMyRides();
-        final done = rides.where(
-          (r) =>
-              r.id == _ride.id &&
-              r.status == DriverRideStatus.completed,
-        );
-        if (done.isNotEmpty && mounted) {
-          _applyRideUpdate(done.first);
+        final latest = await DriverRidesService.instance.getRideById(_ride.id);
+        if (latest != null &&
+            latest.status == DriverRideStatus.completed &&
+            mounted) {
+          _applyRideUpdate(latest);
           _pollTimer?.cancel();
           _showCompleted();
           return;
@@ -789,7 +787,7 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  if (_ride.estimatedFare != null)
+                  if (_ride.displayFare != null)
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(

@@ -1279,7 +1279,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get monthly => 'شهري';
 
   @override
-  String get walletTitle => 'المحفظة';
+  String get walletTitle => 'محفظة الأرباح';
 
   @override
   String get walletAvailable => 'الرصيد المتاح';
@@ -1644,7 +1644,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get otpSmsSendFailed => 'تعذّر إرسال SMS — حاول بعد قليل';
 
   @override
-  String get prepaidBalanceTitle => 'المحفظة';
+  String get prepaidBalanceTitle => 'رصيد الشحن';
 
   @override
   String get prepaidCurrentBalance => 'الرصيد الحالي';
@@ -1660,6 +1660,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get driverFinishCurrentRide => 'أنهِ رحلتك الحالية قبل قبول رحلة أخرى.';
+
+  @override
+  String get driverVehicleMismatch => 'هذه الرحلة تحتاج نوع مركبة مختلفاً عن مركبتك.';
+
+  @override
+  String get shamCashScanQr => 'امسح الرمز من تطبيق شام كاش';
+
+  @override
+  String get shamCashAccountCode => 'حساب شام كاش';
 
   @override
   String get prepaidCommissionNote => 'تُخصم عمولة 10% تلقائياً من رصيدك عند إكمال كل رحلة';

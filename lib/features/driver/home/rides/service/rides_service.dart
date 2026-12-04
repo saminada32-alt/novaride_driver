@@ -32,9 +32,7 @@ class DriverRidesService {
     for (final raw in list) {
       try {
         if (raw is Map) {
-          rides.add(
-            DriverRideModel.fromJson(Map<String, dynamic>.from(raw)),
-          );
+          rides.add(DriverRideModel.fromJson(Map<String, dynamic>.from(raw)));
         }
       } catch (e) {
         debugPrint('Skip invalid ride payload: $e');
@@ -63,6 +61,30 @@ class DriverRidesService {
     return [];
   }
 
+  /// One ride by id — about 1 KB, versus the whole trip history (hundreds of KB)
+  /// that polling [getMyRides] downloaded every few seconds. Null when it
+  /// can't be fetched right now (offline, timeout, not found).
+  Future<DriverRideModel?> getRideById(int id) async {
+    try {
+      final tok = await _token();
+      if (tok == null) return null;
+
+      final res = await http
+          .get(Uri.parse('${Api.base}/rides/$id'), headers: _auth(tok))
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200) return null;
+
+      return DriverRideModel.fromJson(
+        Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map,
+        ),
+      );
+    } catch (e) {
+      debugPrint('getRideById($id) failed: $e');
+      return null;
+    }
+  }
+
   Future<List<DriverRideModel>> getScheduledRides({
     double? lat,
     double? lng,
@@ -74,8 +96,9 @@ class DriverRidesService {
     if (lat != null) params['lat'] = lat.toString();
     if (lng != null) params['lng'] = lng.toString();
 
-    final uri = Uri.parse('${Api.base}${Api.myScheduledRides}')
-        .replace(queryParameters: params.isEmpty ? null : params);
+    final uri = Uri.parse(
+      '${Api.base}${Api.myScheduledRides}',
+    ).replace(queryParameters: params.isEmpty ? null : params);
 
     final res = await http
         .get(uri, headers: _auth(tok))
@@ -99,8 +122,9 @@ class DriverRidesService {
     if (lat != null) params['lat'] = lat.toString();
     if (lng != null) params['lng'] = lng.toString();
 
-    final uri = Uri.parse('${Api.base}${Api.pendingRides}')
-        .replace(queryParameters: params.isEmpty ? null : params);
+    final uri = Uri.parse(
+      '${Api.base}${Api.pendingRides}',
+    ).replace(queryParameters: params.isEmpty ? null : params);
 
     final res = await http
         .get(uri, headers: _auth(tok))
@@ -238,10 +262,7 @@ class DriverRidesService {
     if (tok == null) throw Exception('Not authenticated');
 
     final res = await http
-        .get(
-          Uri.parse('${Api.base}/rides/$rideId/pool'),
-          headers: _auth(tok),
-        )
+        .get(Uri.parse('${Api.base}/rides/$rideId/pool'), headers: _auth(tok))
         .timeout(const Duration(seconds: 10));
 
     return _parse(res);
@@ -268,4 +289,3 @@ class DriverRidesService {
     }
   }
 }
-

@@ -24,9 +24,9 @@ class FareWithPromo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (ride.estimatedFare == null) return const SizedBox.shrink();
+    if (ride.displayFare == null) return const SizedBox.shrink();
 
-    final fareText = CurrencyUtils.formatSyp(ride.estimatedFare);
+    final fareText = CurrencyUtils.formatSyp(ride.displayFare);
 
     if (!_hasDiscount) {
       return Text(fareText, style: fareStyle);

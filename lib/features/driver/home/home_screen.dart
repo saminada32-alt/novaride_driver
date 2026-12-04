@@ -437,7 +437,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen>
           'Content-Type': 'application/json',
         },
         body: jsonEncode({'lat': lat, 'lng': lng}),
-      );
+      ).timeout(const Duration(seconds: 20));
     } catch (e) {
       debugPrint('Location REST error: $e');
     }

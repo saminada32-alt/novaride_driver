@@ -2594,7 +2594,7 @@ abstract class AppLocalizations {
   /// No description provided for @walletTitle.
   ///
   /// In en, this message translates to:
-  /// **'Wallet'**
+  /// **'Earnings wallet'**
   String get walletTitle;
 
   /// No description provided for @walletAvailable.
@@ -3284,7 +3284,7 @@ abstract class AppLocalizations {
   /// No description provided for @prepaidBalanceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Wallet'**
+  /// **'Top-up balance'**
   String get prepaidBalanceTitle;
 
   /// No description provided for @prepaidCurrentBalance.
@@ -3316,6 +3316,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish your current ride before accepting another one.'**
   String get driverFinishCurrentRide;
+
+  /// No description provided for @driverVehicleMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This ride needs a different vehicle type than yours.'**
+  String get driverVehicleMismatch;
+
+  /// No description provided for @shamCashScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with the Sham Cash app'**
+  String get shamCashScanQr;
+
+  /// No description provided for @shamCashAccountCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sham Cash account'**
+  String get shamCashAccountCode;
 
   /// No description provided for @prepaidCommissionNote.
   ///

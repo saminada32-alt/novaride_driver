@@ -31,6 +31,7 @@ class DriverRideModel {
   final int id;
   final DriverRideStatus status;
   final double? estimatedFare;
+  final double? finalFare;
   final double? estimatedDistanceKm;
   final int? etaMinutes;
   final double pickupLat;
@@ -59,6 +60,10 @@ class DriverRideModel {
   final DateTime? scheduledAt;
   final bool isScheduled;
 
+  /// What the rider is actually charged: the settled fare once the trip is
+  /// done, the estimate before that.
+  double? get displayFare => finalFare ?? estimatedFare;
+
   bool get hasMultiStop => waypoints.isNotEmpty;
   bool get isPool => rideMode == 'pool' || poolGroupId != null;
 
@@ -82,6 +87,7 @@ class DriverRideModel {
     this.pickupAddress,
     this.dropoffAddress,
     this.estimatedFare,
+    this.finalFare,
     this.estimatedDistanceKm,
     this.etaMinutes,
     this.passenger,
@@ -173,6 +179,7 @@ class DriverRideModel {
     pickupAddress: j['pickupAddress']?.toString(),
     dropoffAddress: j['dropoffAddress']?.toString(),
     estimatedFare: double.tryParse(j['estimatedFare']?.toString() ?? ''),
+    finalFare: double.tryParse(j['finalFare']?.toString() ?? ''),
     estimatedDistanceKm: double.tryParse(
       j['estimatedDistanceKm']?.toString() ?? '',
     ),

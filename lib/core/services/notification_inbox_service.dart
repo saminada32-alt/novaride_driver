@@ -108,7 +108,7 @@ class NotificationInboxService {
         await http.patch(
           Uri.parse('${Api.base}/notifications/me/$id/read'),
           headers: {'Authorization': 'Bearer $tok'},
-        );
+        ).timeout(const Duration(seconds: 20));
       } catch (_) {}
     }
     await loadFromApi();
@@ -121,7 +121,7 @@ class NotificationInboxService {
         await http.patch(
           Uri.parse('${Api.base}/notifications/me/read-all'),
           headers: {'Authorization': 'Bearer $tok'},
-        );
+        ).timeout(const Duration(seconds: 20));
       } catch (_) {}
     }
     await loadFromApi();

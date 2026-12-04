@@ -1,3 +1,5 @@
+import 'package:http/http.dart' as http;
+import 'core/network/shared_http_client.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -29,7 +31,13 @@ Future<void> _fcmBackground(RemoteMessage msg) async {
   } catch (_) {}
 }
 
-Future<void> main() async {
+/// Everything runs inside one zone that hands out the shared, keep-alive
+/// HTTP client (see shared_http_client.dart).
+void main() => http.runWithClient(_main, () => _sharedClient);
+
+final _sharedClient = buildSharedHttpClient();
+
+Future<void> _main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {

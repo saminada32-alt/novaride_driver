@@ -48,11 +48,13 @@ class DriverModel {
 
 class AuthResult {
   final String accessToken;
+  final String? refreshToken;
   final DriverModel driver;
   final bool isNew;
 
   const AuthResult({
     required this.accessToken,
+    this.refreshToken,
     required this.driver,
     required this.isNew,
   });
@@ -70,6 +72,7 @@ class AuthResult {
 
     return AuthResult(
       accessToken: token.toString(),
+      refreshToken: (j['refresh_token'] ?? j['refreshToken'])?.toString(),
       driver: DriverModel.fromJson(
         Map<String, dynamic>.from(driverJson as Map),
       ),

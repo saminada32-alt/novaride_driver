@@ -10,10 +10,15 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/utils/resilient_http.dart';
 import '../../../../core/utils/auth_errors.dart';
 
+/// What happened when the app tried to renew its session.
+enum RefreshOutcome { refreshed, transientFailure, sessionInvalid, noSession }
+
 class AuthService {
   AuthService._();
   static AuthService instance = AuthService._();
   static const _storage = FlutterSecureStorage();
+  static const _refreshKey = 'driver_refresh_token';
+  Future<RefreshOutcome>? _refreshing;
 
   static const _h = {
     'Content-Type': 'application/json',
@@ -70,6 +75,9 @@ class AuthService {
       final data = _check(res);
       final r = AuthResult.fromJson(data);
       await _storage.write(key: 'driver_token', value: r.accessToken);
+      if (r.refreshToken != null) {
+        await _storage.write(key: _refreshKey, value: r.refreshToken);
+      }
       return r;
     } on SocketException {
       throw 'تعذّر الاتصال بالخادم — تحقق من الإنترنت';
@@ -139,7 +147,87 @@ class AuthService {
   }
 
   Future<bool> isLoggedIn() async => (await getToken()) != null;
-  Future<void> logout() => _storage.delete(key: 'driver_token');
+
+  Future<String?> getRefreshToken() async {
+    try {
+      return await _storage.read(key: _refreshKey);
+    } catch (_) {
+      try {
+        await _storage.delete(key: _refreshKey);
+      } catch (_) {}
+      return null;
+    }
+  }
+
+  /// Trades the stored refresh token for a new access token (and the next
+  /// refresh token — each one works once). Calls made while one is already
+  /// running share its result, so a resume and a timer can't use the same
+  /// token twice.
+  Future<RefreshOutcome> refreshSession() {
+    return _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
+  }
+
+  Future<RefreshOutcome> _doRefresh() async {
+    final refresh = await getRefreshToken();
+    if (refresh == null) return RefreshOutcome.noSession;
+
+    try {
+      final res = await http
+          .post(
+            Uri.parse('${Api.base}/auth/refresh'),
+            headers: _h,
+            body: jsonEncode({'refresh_token': refresh}),
+          )
+          .timeout(const Duration(seconds: 20));
+
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final data = ResilientHttp.decodeJson(res);
+        final access = data['access_token']?.toString();
+        final next = data['refresh_token']?.toString();
+        if (access == null || next == null)
+          return RefreshOutcome.transientFailure;
+        await _storage.write(key: 'driver_token', value: access);
+        await _storage.write(key: _refreshKey, value: next);
+        return RefreshOutcome.refreshed;
+      }
+
+      if (res.statusCode == 401) {
+        final data = ResilientHttp.decodeJson(res);
+        final msg = data['message'];
+        final code = data['code'] ?? (msg is Map ? msg['code'] : null);
+        if (code == 'REFRESH_RACE') {
+          // Another call rotated it a moment ago; its result is already stored.
+          final now = await getRefreshToken();
+          return now != null && now != refresh
+              ? RefreshOutcome.refreshed
+              : RefreshOutcome.transientFailure;
+        }
+        return RefreshOutcome.sessionInvalid;
+      }
+      return RefreshOutcome.transientFailure;
+    } catch (e) {
+      debugPrint('Session refresh failed: $e');
+      return RefreshOutcome.transientFailure;
+    }
+  }
+
+  Future<void> logout() async {
+    final refresh = await getRefreshToken();
+    if (refresh != null) {
+      // Best effort: ending the session server-side must never block signing out.
+      try {
+        await http
+            .post(
+              Uri.parse('${Api.base}/auth/logout'),
+              headers: _h,
+              body: jsonEncode({'refresh_token': refresh}),
+            )
+            .timeout(const Duration(seconds: 6));
+      } catch (_) {}
+    }
+    await _storage.delete(key: 'driver_token');
+    await _storage.delete(key: _refreshKey);
+  }
 
   Map<String, dynamic> _check(http.Response res) {
     final data = ResilientHttp.decodeJson(res);

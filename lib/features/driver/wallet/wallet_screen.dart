@@ -1,3 +1,4 @@
+import 'package:novaride_driver/core/utils/api_error_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/services/driver_balance_service.dart';
@@ -74,7 +75,7 @@ class _DriverWalletScreenState extends State<DriverWalletScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+        SnackBar(content: Text(localizeApiError(e.toString(), AppLocalizations.of(context)!)), backgroundColor: Colors.red),
       );
     }
   }

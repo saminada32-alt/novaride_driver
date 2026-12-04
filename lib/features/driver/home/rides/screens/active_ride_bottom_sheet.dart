@@ -115,7 +115,7 @@ class ActiveRideBottomSheet extends StatelessWidget {
       t,
     );
     final instruction = ActiveRideUi.instructionText(ride.status, t);
-    final fareText = CurrencyUtils.formatSyp(ride.estimatedFare);
+    final fareText = CurrencyUtils.formatSyp(ride.displayFare);
     final avatarUrl = passenger?['avatarUrl']?.toString();
 
     return Container(

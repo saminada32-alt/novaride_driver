@@ -35,7 +35,7 @@ class DriverReferralService {
     final res = await http.get(
       Uri.parse('${Api.base}/referrals/me'),
       headers: {'Authorization': 'Bearer $tok'},
-    );
+    ).timeout(const Duration(seconds: 20));
     final data = jsonDecode(utf8.decode(res.bodyBytes));
     if (res.statusCode >= 200 && res.statusCode < 300) {
       return DriverReferralStats.fromJson(Map<String, dynamic>.from(data));

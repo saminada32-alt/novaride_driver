@@ -55,15 +55,16 @@ class ActiveRideUi {
       case DriverRideStatus.trip_started:
         return t.rideInProgress;
       default:
-        return status.name.replaceAll('_', ' ');
+        return tripStatusLabel(status, t);
     }
   }
 
   static String instructionText(DriverRideStatus status, AppLocalizations t) {
     switch (status) {
       case DriverRideStatus.driver_assigned:
-      case DriverRideStatus.driver_arrived:
         return t.activeRideMeetPassenger;
+      case DriverRideStatus.driver_arrived:
+        return t.rideWaitingPassenger;
       case DriverRideStatus.passenger_onboard:
         return t.ridePassengerOnBoard;
       case DriverRideStatus.trip_started:
@@ -113,10 +114,11 @@ class ActiveRideUi {
     final minutes = etaMinutes ?? 0;
     switch (status) {
       case DriverRideStatus.driver_assigned:
-      case DriverRideStatus.driver_arrived:
         return minutes > 0
             ? t.activeRideMeetPassengerEta(minutes)
             : t.rideHeadToPickup;
+      case DriverRideStatus.driver_arrived:
+        return t.rideWaitingPassenger;
       case DriverRideStatus.trip_started:
         return minutes > 0
             ? t.activeRideArriveDropoffEta(minutes)

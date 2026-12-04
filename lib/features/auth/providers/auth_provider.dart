@@ -2,13 +2,68 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../core/utils/auth_errors.dart';
+import '../../../core/utils/jwt_utils.dart';
 import '../../../core/utils/session_cache.dart';
 import '../models/auth_model.dart';
 import '../services/auth_service.dart';
 
 enum DriverStatus { notLoggedIn, pending, approved, rejected }
 
-class AuthProvider extends ChangeNotifier {
+class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
+  AuthProvider() {
+    WidgetsBinding.instance.addObserver(this);
+    // Backstop for long foreground sessions; resume and startup cover the rest.
+    _renewTimer = Timer.periodic(
+      const Duration(minutes: 30),
+      (_) => unawaited(ensureFreshToken()),
+    );
+  }
+
+  Timer? _renewTimer;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _token != null) {
+      unawaited(ensureFreshToken());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _renewTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Renew the session while the access token still has a comfortable margin,
+  /// so requests never go out with an expired one. Returns whether the app
+  /// still has a usable session afterwards. A failed attempt (no network)
+  /// keeps the user signed in; only a refused refresh token signs them out.
+  Future<bool> ensureFreshToken({bool force = false}) async {
+    final current = _token ?? await AuthService.instance.getToken();
+    if (current == null) return false;
+
+    final expiry = JwtUtils.expiry(current);
+    final remaining = expiry?.difference(DateTime.now());
+    final stillValid = remaining != null && remaining > Duration.zero;
+    if (!force && remaining != null && remaining > const Duration(hours: 12)) {
+      return true;
+    }
+
+    switch (await AuthService.instance.refreshSession()) {
+      case RefreshOutcome.refreshed:
+        _token = await AuthService.instance.getToken();
+        notifyListeners();
+        return true;
+      case RefreshOutcome.sessionInvalid:
+        await logout();
+        return false;
+      case RefreshOutcome.noSession:
+      case RefreshOutcome.transientFailure:
+        return stillValid;
+    }
+  }
+
   DriverModel? _driver;
   String? _token;
   bool _isNew = false;
@@ -30,10 +85,23 @@ class AuthProvider extends ChangeNotifier {
   // their status from last time. Decide navigation from cache immediately
   // when available, and verify with the server silently afterward; only
   // block on the network when there's truly nothing cached yet.
-  Future<DriverStatus> checkDriverStatus() async {
-    final tok = await AuthService.instance.getToken();
+  Future<DriverStatus> checkDriverStatus({bool retried = false}) async {
+    var tok = await AuthService.instance.getToken();
     if (tok == null) return DriverStatus.notLoggedIn;
     _token = tok;
+
+    // An already-expired token can't be used for anything, so renew it before
+    // going on; one that merely needs renewing is renewed in the background
+    // so the splash screen never waits on a slow network for it.
+    final expiry = JwtUtils.expiry(tok);
+    if (expiry != null && expiry.isBefore(DateTime.now())) {
+      await ensureFreshToken(force: true);
+      tok = await AuthService.instance.getToken();
+      if (tok == null) return DriverStatus.notLoggedIn;
+      _token = tok;
+    } else {
+      unawaited(ensureFreshToken());
+    }
 
     final cachedStatus = await SessionCache.loadDriverStatus();
     if (cachedStatus != null) {
@@ -50,8 +118,15 @@ class AuthProvider extends ChangeNotifier {
       await SessionCache.saveDriverStatus(status.name);
       return status;
     } on SessionExpiredException {
-      await logout();
-      return DriverStatus.notLoggedIn;
+      // Refused: renew once and ask again before giving up on the session.
+      if (!retried && await ensureFreshToken(force: true) && _token != null) {
+        return checkDriverStatus(retried: true);
+      }
+      if (_token == null)
+        return DriverStatus.notLoggedIn; // revoked → already signed out
+      if (retried)
+        await logout(); // still refused with a fresh token: account is gone
+      return retried ? DriverStatus.notLoggedIn : DriverStatus.pending;
     } catch (_) {
       // No cache and the network attempt failed — same optimistic fallback
       // as before: land the driver in the onboarding-resume flow rather
@@ -66,9 +141,18 @@ class AuthProvider extends ChangeNotifier {
       await _cacheDriverSession(_driver!);
       notifyListeners();
     } on SessionExpiredException {
-      // Token was revoked/expired server-side — don't leave the app
-      // silently "logged in" off a stale cache until the user notices.
-      await logout();
+      // The access token was refused. Renew it and ask again; ensureFreshToken
+      // signs the user out itself if the session was revoked, and leaves the
+      // cached state alone when it just couldn't reach the server.
+      if (!await ensureFreshToken(force: true) || _token == null) return;
+      try {
+        _driver = await AuthService.instance.getMe(_token!);
+        await _cacheDriverSession(_driver!);
+        notifyListeners();
+      } on SessionExpiredException {
+        // Refused even with a fresh token: the account itself is gone/suspended.
+        await logout();
+      } catch (_) {}
     } catch (_) {}
   }
 
@@ -106,7 +190,11 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> sendLoginOtp(String phone, {String role = 'DRIVER'}) =>
       sendOtp(phone, role: role, forLogin: true);
 
-  Future<bool> sendOtp(String phone, {String role = 'DRIVER', bool forLogin = false}) async {
+  Future<bool> sendOtp(
+    String phone, {
+    String role = 'DRIVER',
+    bool forLogin = false,
+  }) async {
     if (_sendingOtp) return false;
     _sendingOtp = true;
     _error = null;
