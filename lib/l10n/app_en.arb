@@ -493,6 +493,7 @@
   "rideTakenByAnother": "This ride was taken by another driver",
   "sosButton": "Emergency SOS",
   "sosConfirm": "Notify support and share your location?",
+  "sosFailed": "Could not send the emergency alert. Call emergency services directly.",
   "sosActivated": "SOS sent — support notified",
   "driverIncentivesTitle": "Bonuses & incentives",
   "driverIncentivesEmpty": "No rewards",
@@ -614,5 +615,8 @@
   "prepaidPickReceipt": "Choose the screenshot",
   "prepaidChangeReceipt": "Change image",
   "prepaidReceiptRequired": "Upload the transfer screenshot first",
-  "prepaidReceiptDuplicate": "This screenshot was already used for another top-up"
+  "prepaidReceiptDuplicate": "This screenshot was already used for another top-up",
+    "amountToCollect": "Amount to collect",
+    "debtIncludedNote": "Includes {amount} from the rider's earlier cancellation fee",
+    "@debtIncludedNote": {"placeholders":{"amount":{"type":"String"}}}
 }

@@ -34,6 +34,7 @@ import '../wallet/prepaid_wallet_service.dart';
 import '../work_zones/work_zones_screen.dart';
 import '../../../core/services/work_zones_service.dart';
 import '../../../core/services/driver_location_guard.dart';
+import '../../../core/services/location_permission.dart';
 import 'widgets/driver_drawer.dart';
 import 'widgets/driver_home_map.dart';
 
@@ -225,7 +226,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen>
           ),
         ),
       );
-      if (mounted) setState(() => _activeRide = null);
+      _onRideScreenClosed();
     } catch (e) {
       debugPrint('Resume active ride error: $e');
     } finally {
@@ -255,7 +256,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen>
           ),
         ),
       );
-      if (mounted) setState(() => _activeRide = null);
+      _onRideScreenClosed();
     } catch (e) {
       debugPrint('Open accepted ride error: $e');
     }
@@ -291,7 +292,20 @@ class _DriverHomeScreenState extends State<DriverHomeScreen>
     super.dispose();
   }
 
-  void _handleRideTaken(int? rideId) {
+  /// The ride screen was closed (trip finished or cancelled): clear the ride and
+  /// refresh the figures it changed. Earnings were loaded once at start-up, so
+  /// "today" kept showing the total from before the day's trips.
+  void _onRideScreenClosed() {
+    if (!mounted) return;
+    setState(() => _activeRide = null);
+    final token = context.read<AuthProvider>().token;
+    if (token != null) {
+      unawaited(context.read<EarningProvider>().loadEarnings(token));
+      unawaited(context.read<RidesProvider>().loadTrips());
+    }
+  }
+
+  void _handleRideTaken(int? rideId, [String? reason]) {
     if (!mounted) return;
     if (_acceptingRideId != null &&
         (rideId == null || rideId == _acceptingRideId)) {
@@ -312,7 +326,9 @@ class _DriverHomeScreenState extends State<DriverHomeScreen>
     if (l != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l.rideTakenByAnother),
+          content: Text(reason == 'cancelled'
+              ? l.rideCancelledByPassenger
+              : l.rideTakenByAnother),
           backgroundColor: Colors.blueGrey,
           behavior: SnackBarBehavior.floating,
         ),
@@ -353,7 +369,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen>
                   ),
                 ),
               );
-              if (mounted) setState(() => _activeRide = null);
+              _onRideScreenClosed();
             } catch (e) {
               if (!mounted) return;
               Navigator.pop(context);
@@ -382,7 +398,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen>
 
   Future<void> _initLoc() async {
     try {
-      final p = await _loc.requestPermission();
+      final p = await _loc.ensurePermission();
       if (!mounted) return;
       if (p != PermissionStatus.granted && p != PermissionStatus.grantedLimited) {
         return;

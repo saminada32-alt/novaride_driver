@@ -2801,6 +2801,12 @@ abstract class AppLocalizations {
   /// **'Notify support and share your location?'**
   String get sosConfirm;
 
+  /// No description provided for @sosFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the emergency alert. Call emergency services directly.'**
+  String get sosFailed;
+
   /// No description provided for @sosActivated.
   ///
   /// In en, this message translates to:
@@ -3472,6 +3478,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This screenshot was already used for another top-up'**
   String get prepaidReceiptDuplicate;
+
+  /// No description provided for @amountToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to collect'**
+  String get amountToCollect;
+
+  /// No description provided for @debtIncludedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} from the rider\'s earlier cancellation fee'**
+  String debtIncludedNote(String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

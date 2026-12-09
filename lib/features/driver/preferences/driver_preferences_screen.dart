@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
+import '../../../core/services/location_permission.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/api_error_messages.dart';
 import '../../../core/utils/currency_utils.dart';
@@ -65,7 +66,7 @@ class _DriverPreferencesScreenState extends State<DriverPreferencesScreen> {
 
   Future<void> _useCurrentLocation() async {
     final loc = Location();
-    final perm = await loc.requestPermission();
+    final perm = await loc.ensurePermission();
     if (perm != PermissionStatus.granted) return;
     final data = await loc.getLocation();
     if (data.latitude == null) return;

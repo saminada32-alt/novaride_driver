@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart';
+import '../../../core/services/location_permission.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../l10n/app_localizations.dart';
@@ -53,7 +54,7 @@ class _DriverScheduledRidesScreenState extends State<DriverScheduledRidesScreen>
     setState(() => _loading = true);
     try {
       final loc = Location();
-      final perm = await loc.requestPermission();
+      final perm = await loc.ensurePermission();
       if (perm == PermissionStatus.granted) {
         final data = await loc.getLocation();
         if (data.latitude != null) {

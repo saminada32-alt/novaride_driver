@@ -3,6 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:location/location.dart' as loc_service;
 import 'package:location/location.dart' show PermissionStatus;
+import '../../../../core/services/location_permission.dart';
 
 class MapSelectionScreen extends StatefulWidget {
   const MapSelectionScreen({super.key});
@@ -29,7 +30,7 @@ class _MapSelectionScreenState extends State<MapSelectionScreen> {
   Future<void> _goToCurrentLocation() async {
     try {
       final loc = loc_service.Location();
-      final perm = await loc.requestPermission();
+      final perm = await loc.ensurePermission();
       if (perm != PermissionStatus.granted &&
           perm != PermissionStatus.grantedLimited) {
         return;

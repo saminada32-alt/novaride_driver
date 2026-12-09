@@ -17,7 +17,7 @@ class DriverSocketService {
   Function(Map<String, dynamic>)? onSupportChatMessage;
 
   Function(Map<String, dynamic>)? onNewRideOffer;
-  Function(int? rideId)? onRideTaken;
+  Function(int? rideId, String? reason)? onRideTaken;
   Function(int rideId)? onDriverAcceptedRide;
 
   bool get isConnected => _socket?.connected == true;
@@ -85,7 +85,7 @@ class DriverSocketService {
       _safe('ride_taken', () {
         final rideId = data is Map ? data['rideId'] : null;
         final id = rideId is int ? rideId : int.tryParse('$rideId');
-        onRideTaken?.call(id);
+        onRideTaken?.call(id, data is Map ? data['reason']?.toString() : null);
       });
     });
 
@@ -111,14 +111,6 @@ class DriverSocketService {
         final map = _asMap(data);
         if (map == null) return;
         onTripEvent?.call({'event': 'ride_cancelled', ...map});
-      });
-    });
-
-    _socket!.on('driver:event', (data) {
-      _safe('driver:event', () {
-        final map = _asMap(data);
-        if (map == null) return;
-        onTripEvent?.call(map);
       });
     });
 

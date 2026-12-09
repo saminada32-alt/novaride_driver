@@ -1384,6 +1384,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosConfirm => 'Notify support and share your location?';
 
   @override
+  String get sosFailed => 'Could not send the emergency alert. Call emergency services directly.';
+
+  @override
   String get sosActivated => 'SOS sent — support notified';
 
   @override
@@ -1738,4 +1741,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prepaidReceiptDuplicate => 'This screenshot was already used for another top-up';
+
+  @override
+  String get amountToCollect => 'Amount to collect';
+
+  @override
+  String debtIncludedNote(String amount) {
+    return 'Includes $amount from the rider\'s earlier cancellation fee';
+  }
 }

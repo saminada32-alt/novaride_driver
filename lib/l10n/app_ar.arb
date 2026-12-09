@@ -492,6 +492,7 @@
   "rideTakenByAnother": "أُخذت هذه الرحلة من سائق آخر",
   "sosButton": "طوارئ SOS",
   "sosConfirm": "إبلاغ الدعم ومشاركة موقعك؟",
+  "sosFailed": "تعذّر إرسال تنبيه الطوارئ. اتصل بالطوارئ مباشرة.",
   "sosActivated": "تم إرسال SOS — تم إبلاغ الدعم",
   "driverIncentivesTitle": "المكافآت والحوافز",
   "driverIncentivesEmpty": "لا يوجد مكافآت",
@@ -566,9 +567,9 @@
   "@incomingReachPickup": {"placeholders": {"minutes": {"type": "int"}}},
   "incomingOfferSubtitle": "رحلة جديدة في منطقتك",
   "activeRideMeetPassenger": "التقِ بالراكب في موقع الالتقاط",
-  "activeRideMeetPassengerEta": "الالتقاء بالراكب خلال {minutes} من الدقائق",
+  "activeRideMeetPassengerEta": "الالتقاء بالراكب خلال {minutes} د",
   "@activeRideMeetPassengerEta": {"placeholders": {"minutes": {"type": "int"}}},
-  "activeRideArriveDropoffEta": "الوصول للوجهة خلال {minutes} من الدقائق",
+  "activeRideArriveDropoffEta": "الوصول للوجهة خلال {minutes} د",
   "@activeRideArriveDropoffEta": {"placeholders": {"minutes": {"type": "int"}}},
   "passengerTripsCount": "{count} من المشاوير",
   "@passengerTripsCount": {"placeholders": {"count": {"type": "int"}}},
@@ -613,5 +614,8 @@
   "prepaidPickReceipt": "اختر صورة الإشعار",
   "prepaidChangeReceipt": "تغيير الصورة",
   "prepaidReceiptRequired": "ارفع صورة إشعار التحويل أولاً",
-  "prepaidReceiptDuplicate": "هذه الصورة استُخدمت سابقاً في طلب شحن آخر"
+  "prepaidReceiptDuplicate": "هذه الصورة استُخدمت سابقاً في طلب شحن آخر",
+    "amountToCollect": "المبلغ المطلوب تحصيله",
+    "debtIncludedNote": "يشمل {amount} رسم إلغاء سابقاً على الراكب",
+    "@debtIncludedNote": {"placeholders":{"amount":{"type":"String"}}}
 }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart';
+import '../../../core/services/location_permission.dart';
 import 'package:provider/provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../features/auth/providers/auth_provider.dart';
@@ -64,7 +65,7 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
 
   Future<void> _initLocation() async {
     try {
-      final p = await _loc.requestPermission();
+      final p = await _loc.ensurePermission();
       if (p != PermissionStatus.granted && p != PermissionStatus.grantedLimited) {
         return;
       }

@@ -1384,6 +1384,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sosConfirm => 'إبلاغ الدعم ومشاركة موقعك؟';
 
   @override
+  String get sosFailed => 'تعذّر إرسال تنبيه الطوارئ. اتصل بالطوارئ مباشرة.';
+
+  @override
   String get sosActivated => 'تم إرسال SOS — تم إبلاغ الدعم';
 
   @override
@@ -1601,12 +1604,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String activeRideMeetPassengerEta(int minutes) {
-    return 'الالتقاء بالراكب خلال $minutes من الدقائق';
+    return 'الالتقاء بالراكب خلال $minutes د';
   }
 
   @override
   String activeRideArriveDropoffEta(int minutes) {
-    return 'الوصول للوجهة خلال $minutes من الدقائق';
+    return 'الوصول للوجهة خلال $minutes د';
   }
 
   @override
@@ -1738,4 +1741,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prepaidReceiptDuplicate => 'هذه الصورة استُخدمت سابقاً في طلب شحن آخر';
+
+  @override
+  String get amountToCollect => 'المبلغ المطلوب تحصيله';
+
+  @override
+  String debtIncludedNote(String amount) {
+    return 'يشمل $amount رسم إلغاء سابقاً على الراكب';
+  }
 }

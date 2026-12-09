@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../../core/utils/currency_utils.dart';
 import 'package:location/location.dart';
+import '../../../../../core/services/location_permission.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/services/directions_service.dart';
 import '../../../../../core/services/route_navigation_service.dart';
@@ -37,6 +39,9 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
     with TickerProviderStateMixin {
   late DriverRideModel _ride;
   bool _updating = false;
+  // Guards against popping this screen twice (own cancel + the server's
+  // ride_cancelled broadcast), which would also pop the home screen.
+  bool _closing = false;
   Timer? _pollTimer;
   GoogleMapController? _mapCtrl;
 
@@ -103,6 +108,11 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
 
       if (event == 'ride_cancelled' ||
           statusRaw.toUpperCase() == 'CANCELLED') {
+        // The driver's own cancellation is handled by the cancel button.
+        if (_closing || data['cancelledBy']?.toString().toUpperCase() == 'DRIVER') {
+          return;
+        }
+        _closing = true;
         _pollTimer?.cancel();
         final t = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -165,34 +175,41 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
     final legs = _tripLegDestinations;
     if (_legIndex >= legs.length - 1) return;
     final dist = _distanceMeters(driverPos, legs[_legIndex]);
-
-    if (dist <= 200 && !_arrivedStops.contains(_legIndex)) {
-      _arrivedStops.add(_legIndex);
-      _stopApiBusy = true;
-      DriverRidesService.instance
-          .arriveAtStop(_ride.id, _legIndex)
-          .then((updated) {
-        if (mounted) _applyRideUpdate(updated);
-      }).catchError((_) {}).whenComplete(() => _stopApiBusy = false);
-    }
-
-    if (dist > 45) return;
+    if (dist > 200) return;
 
     _stopApiBusy = true;
-    DriverRidesService.instance
-        .completeStop(_ride.id, _legIndex)
-        .then((updated) {
+    _advanceLeg(dist).whenComplete(() => _stopApiBusy = false);
+  }
+
+  /// "Arrived" and "completed" go one after the other: sent together, the
+  /// server could apply them in either order.
+  Future<void> _advanceLeg(double dist) async {
+    final leg = _legIndex;
+    if (!_arrivedStops.contains(leg)) {
+      _arrivedStops.add(leg);
+      try {
+        final updated =
+            await DriverRidesService.instance.arriveAtStop(_ride.id, leg);
+        if (mounted) _applyRideUpdate(updated);
+      } catch (_) {}
+    }
+
+    if (dist > 45 || !mounted) return;
+
+    try {
+      final updated =
+          await DriverRidesService.instance.completeStop(_ride.id, leg);
       if (!mounted) return;
       _applyRideUpdate(updated);
       setState(() => _legIndex++);
       _scheduleDirectionsFetch(immediate: true);
-      final t = AppLocalizations.of(context)!;
-      announceForAccessibility(context, t.multiStopReached);
-    }).catchError((_) {
+      announceForAccessibility(
+          context, AppLocalizations.of(context)!.multiStopReached);
+    } catch (_) {
       if (!mounted) return;
       setState(() => _legIndex++);
       _scheduleDirectionsFetch(immediate: true);
-    }).whenComplete(() => _stopApiBusy = false);
+    }
   }
 
   Future<void> _loadMapIcons() async {
@@ -368,7 +385,7 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
     setState(() => _sosSending = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(ok ? t.sosActivated : t.complaintError),
+        content: Text(ok ? t.sosActivated : t.sosFailed),
         backgroundColor: ok ? Colors.red.shade700 : Colors.grey.shade800,
       ),
     );
@@ -424,7 +441,7 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
       if (!serviceEnabled) return;
     }
 
-    final perm = await _location.requestPermission();
+    final perm = await _location.ensurePermission();
     if (perm != PermissionStatus.granted &&
         perm != PermissionStatus.grantedLimited) {
       return;
@@ -809,6 +826,31 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
                             '${_ride.estimatedDistanceKm?.toStringAsFixed(1)} ${t.km}',
                             style: TextStyle(color: Colors.grey[600]),
                           ),
+                          if (_ride.debtCollected > 0) ...[
+                            const Divider(height: 24),
+                            Text(
+                              t.amountToCollect,
+                              style: TextStyle(color: Colors.grey[700]),
+                            ),
+                            Text(
+                              CurrencyUtils.formatSyp(_ride.amountDue),
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              t.debtIncludedNote(
+                                CurrencyUtils.formatSyp(_ride.debtCollected),
+                              ),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -1119,14 +1161,16 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
                 );
               },
               onCancelRide: () async {
+                if (_closing) return;
                 bool ok;
                 try {
                   ok = await DriverRidesService.instance.cancelRide(_ride.id);
                 } catch (_) {
                   ok = false;
                 }
-                if (!mounted) return;
+                if (!mounted || _closing) return;
                 if (ok) {
+                  _closing = true;
                   Navigator.pop(context);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(

@@ -181,16 +181,6 @@ class IncomingRideDialogState extends State<IncomingRideDialog>
                               ),
                             ],
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            t.incomingRideEtaHeadline(eta),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.75),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -315,6 +305,16 @@ class IncomingRideDialogState extends State<IncomingRideDialog>
                     ride.pickupAddress ??
                         '${ride.pickupLat.toStringAsFixed(4)}, ${ride.pickupLng.toStringAsFixed(4)}',
                   ),
+                  for (var i = 0; i < ride.waypoints.length; i++) ...[
+                    const SizedBox(height: 8),
+                    _locRow(
+                      Icons.more_vert_rounded,
+                      Colors.orange,
+                      '${t.multiStopLabel} ${i + 1}',
+                      ride.waypoints[i].address ??
+                          '${ride.waypoints[i].lat.toStringAsFixed(4)}, ${ride.waypoints[i].lng.toStringAsFixed(4)}',
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   _locRow(
                     Icons.location_on_rounded,

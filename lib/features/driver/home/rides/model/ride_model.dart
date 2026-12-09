@@ -32,6 +32,8 @@ class DriverRideModel {
   final DriverRideStatus status;
   final double? estimatedFare;
   final double? finalFare;
+  /// Earlier unpaid cancellation fees collected with this ride's fare.
+  final double debtCollected;
   final double? estimatedDistanceKm;
   final int? etaMinutes;
   final double pickupLat;
@@ -64,6 +66,10 @@ class DriverRideModel {
   /// done, the estimate before that.
   double? get displayFare => finalFare ?? estimatedFare;
 
+  /// What the rider actually pays: the fare plus any carried-over debt.
+  double? get amountDue =>
+      displayFare == null ? null : displayFare! + debtCollected;
+
   bool get hasMultiStop => waypoints.isNotEmpty;
   bool get isPool => rideMode == 'pool' || poolGroupId != null;
 
@@ -88,6 +94,7 @@ class DriverRideModel {
     this.dropoffAddress,
     this.estimatedFare,
     this.finalFare,
+    this.debtCollected = 0,
     this.estimatedDistanceKm,
     this.etaMinutes,
     this.passenger,
@@ -180,6 +187,7 @@ class DriverRideModel {
     dropoffAddress: j['dropoffAddress']?.toString(),
     estimatedFare: double.tryParse(j['estimatedFare']?.toString() ?? ''),
     finalFare: double.tryParse(j['finalFare']?.toString() ?? ''),
+    debtCollected: double.tryParse(j['debtCollected']?.toString() ?? '') ?? 0,
     estimatedDistanceKm: double.tryParse(
       j['estimatedDistanceKm']?.toString() ?? '',
     ),
