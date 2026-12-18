@@ -1378,6 +1378,75 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rideTakenByAnother => 'أُخذت هذه الرحلة من سائق آخر';
 
   @override
+  String get payoutAccountTitle => 'حساب القبض (شام كاش)';
+
+  @override
+  String get payoutAccountMissing => 'أضف حساب شام كاش لتستلم أرباحك';
+
+  @override
+  String get payoutAccountAdd => 'إضافة الحساب';
+
+  @override
+  String get payoutAccountEdit => 'تعديل';
+
+  @override
+  String get payoutAccountField => 'رقم أو معرّف حساب شام كاش';
+
+  @override
+  String get payoutAccountNameField => 'اسم صاحب الحساب (اختياري)';
+
+  @override
+  String get payoutAccountSave => 'حفظ';
+
+  @override
+  String get payoutAccountSaved => 'تم حفظ حساب القبض';
+
+  @override
+  String get payoutAccountInvalid => 'أدخل رقم أو معرّف حساب صحيح (6 أحرف أو أكثر، بدون مسافات)';
+
+  @override
+  String get payoutAccountHint => 'تأكد من صحة الحساب، فسيُحوَّل إليه المبلغ';
+
+  @override
+  String get payoutMinAmount => 'الحد الأدنى للسحب';
+
+  @override
+  String get payoutBelowMin => 'المبلغ أقل من الحد الأدنى للسحب';
+
+  @override
+  String get payoutSentTo => 'إلى الحساب';
+
+  @override
+  String get payoutReferenceLabel => 'رقم العملية';
+
+  @override
+  String get payoutReasonLabel => 'السبب';
+
+  @override
+  String get payoutMethodTitle => 'طريقة القبض';
+
+  @override
+  String get payoutMethodShamCash => 'شام كاش';
+
+  @override
+  String get payoutMethodCash => 'نقداً';
+
+  @override
+  String get payoutMethodCashNote => 'سيتواصل معك فريق نوفا رايد لتسليمك المبلغ نقداً';
+
+  @override
+  String get payoutReserveNote => 'يبقى في محفظتك دائماً مبلغ احتياطي لا يُسحب';
+
+  @override
+  String get payoutMaxWithdraw => 'أقصى مبلغ يمكن سحبه';
+
+  @override
+  String get payoutKeepReserve => 'لا يمكن سحب كامل الرصيد، يجب أن يبقى مبلغ احتياطي';
+
+  @override
+  String get rideOfferExpired => 'انتهت مهلة عرض الرحلة';
+
+  @override
   String get sosButton => 'طوارئ SOS';
 
   @override

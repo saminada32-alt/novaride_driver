@@ -18,7 +18,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   late AnimationController _slideCtrl, _steerCtrl;
   late Animation<Offset> _slide;
   late Animation<double> _rotate;
-  double _parallax = 0;
 
   @override
   void initState() {
@@ -69,19 +68,15 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     final isAr = ctrl.isArabic;
 
     return Scaffold(
-      body: GestureDetector(
-        onVerticalDragUpdate: (d) =>
-            setState(() => _parallax += d.delta.dy * 0.2),
-        child: Stack(
+      body: Stack(
           children: [
+            // Fixed, like the rider welcome screen: the picture used to follow
+            // the finger on vertical drags.
             Positioned.fill(
               top: -250,
-              child: Transform.translate(
-                offset: Offset(0, _parallax),
-                child: Image.asset(
-                  'assets/images/welcome_driver.jpg',
-                  fit: BoxFit.contain,
-                ),
+              child: Image.asset(
+                'assets/images/welcome_driver.jpg',
+                fit: BoxFit.contain,
               ),
             ),
 
@@ -282,7 +277,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
             ),
           ],
-        ),
       ),
     );
   }

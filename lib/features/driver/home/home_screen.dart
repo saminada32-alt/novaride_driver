@@ -326,9 +326,13 @@ class _DriverHomeScreenState extends State<DriverHomeScreen>
     if (l != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(reason == 'cancelled'
-              ? l.rideCancelledByPassenger
-              : l.rideTakenByAnother),
+          content: Text(switch (reason) {
+            'cancelled' => l.rideCancelledByPassenger,
+            // Nobody took it: the offer timed out. Saying "another driver took it"
+            // was wrong and confusing when there is only one driver.
+            'expired' => l.rideOfferExpired,
+            _ => l.rideTakenByAnother,
+          }),
           backgroundColor: Colors.blueGrey,
           behavior: SnackBarBehavior.floating,
         ),

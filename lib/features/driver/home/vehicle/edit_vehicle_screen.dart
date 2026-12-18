@@ -112,7 +112,7 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
                   if (trimmed.isEmpty) return t.fieldRequired;
                   final year = int.tryParse(trimmed);
                   if (year == null ||
-                      year < 1980 ||
+                      year < 1950 ||
                       year > DateTime.now().year + 1) {
                     return t.yearInvalid;
                   }

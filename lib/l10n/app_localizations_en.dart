@@ -1378,6 +1378,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideTakenByAnother => 'This ride was taken by another driver';
 
   @override
+  String get payoutAccountTitle => 'Payout account (Sham Cash)';
+
+  @override
+  String get payoutAccountMissing => 'Add your Sham Cash account to receive your earnings';
+
+  @override
+  String get payoutAccountAdd => 'Add account';
+
+  @override
+  String get payoutAccountEdit => 'Edit';
+
+  @override
+  String get payoutAccountField => 'Sham Cash account number or ID';
+
+  @override
+  String get payoutAccountNameField => 'Account holder name (optional)';
+
+  @override
+  String get payoutAccountSave => 'Save';
+
+  @override
+  String get payoutAccountSaved => 'Payout account saved';
+
+  @override
+  String get payoutAccountInvalid => 'Enter a valid account number or ID (6+ characters, no spaces)';
+
+  @override
+  String get payoutAccountHint => 'Double-check the account: your payout is sent to it';
+
+  @override
+  String get payoutMinAmount => 'Minimum withdrawal';
+
+  @override
+  String get payoutBelowMin => 'Amount is below the minimum withdrawal';
+
+  @override
+  String get payoutSentTo => 'To account';
+
+  @override
+  String get payoutReferenceLabel => 'Transfer reference';
+
+  @override
+  String get payoutReasonLabel => 'Reason';
+
+  @override
+  String get payoutMethodTitle => 'Payout method';
+
+  @override
+  String get payoutMethodShamCash => 'Sham Cash';
+
+  @override
+  String get payoutMethodCash => 'Cash';
+
+  @override
+  String get payoutMethodCashNote => 'The NovaRide team will contact you to hand over the cash';
+
+  @override
+  String get payoutReserveNote => 'A reserve always stays in your wallet and cannot be withdrawn';
+
+  @override
+  String get payoutMaxWithdraw => 'Maximum you can withdraw';
+
+  @override
+  String get payoutKeepReserve => 'You cannot withdraw the whole balance: a reserve must stay';
+
+  @override
+  String get rideOfferExpired => 'The ride offer expired';
+
+  @override
   String get sosButton => 'Emergency SOS';
 
   @override

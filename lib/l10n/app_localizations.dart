@@ -2789,6 +2789,144 @@ abstract class AppLocalizations {
   /// **'This ride was taken by another driver'**
   String get rideTakenByAnother;
 
+  /// No description provided for @payoutAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout account (Sham Cash)'**
+  String get payoutAccountTitle;
+
+  /// No description provided for @payoutAccountMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your Sham Cash account to receive your earnings'**
+  String get payoutAccountMissing;
+
+  /// No description provided for @payoutAccountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get payoutAccountAdd;
+
+  /// No description provided for @payoutAccountEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get payoutAccountEdit;
+
+  /// No description provided for @payoutAccountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Sham Cash account number or ID'**
+  String get payoutAccountField;
+
+  /// No description provided for @payoutAccountNameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Account holder name (optional)'**
+  String get payoutAccountNameField;
+
+  /// No description provided for @payoutAccountSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get payoutAccountSave;
+
+  /// No description provided for @payoutAccountSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout account saved'**
+  String get payoutAccountSaved;
+
+  /// No description provided for @payoutAccountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid account number or ID (6+ characters, no spaces)'**
+  String get payoutAccountInvalid;
+
+  /// No description provided for @payoutAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-check the account: your payout is sent to it'**
+  String get payoutAccountHint;
+
+  /// No description provided for @payoutMinAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum withdrawal'**
+  String get payoutMinAmount;
+
+  /// No description provided for @payoutBelowMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount is below the minimum withdrawal'**
+  String get payoutBelowMin;
+
+  /// No description provided for @payoutSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To account'**
+  String get payoutSentTo;
+
+  /// No description provided for @payoutReferenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer reference'**
+  String get payoutReferenceLabel;
+
+  /// No description provided for @payoutReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get payoutReasonLabel;
+
+  /// No description provided for @payoutMethodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout method'**
+  String get payoutMethodTitle;
+
+  /// No description provided for @payoutMethodShamCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Sham Cash'**
+  String get payoutMethodShamCash;
+
+  /// No description provided for @payoutMethodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get payoutMethodCash;
+
+  /// No description provided for @payoutMethodCashNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The NovaRide team will contact you to hand over the cash'**
+  String get payoutMethodCashNote;
+
+  /// No description provided for @payoutReserveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A reserve always stays in your wallet and cannot be withdrawn'**
+  String get payoutReserveNote;
+
+  /// No description provided for @payoutMaxWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum you can withdraw'**
+  String get payoutMaxWithdraw;
+
+  /// No description provided for @payoutKeepReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot withdraw the whole balance: a reserve must stay'**
+  String get payoutKeepReserve;
+
+  /// No description provided for @rideOfferExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The ride offer expired'**
+  String get rideOfferExpired;
+
   /// No description provided for @sosButton.
   ///
   /// In en, this message translates to:

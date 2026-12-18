@@ -4,6 +4,7 @@
 // ملف: car_info_screen.dart (معدل)
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:novaride_driver/features/driver/navigation/driver_onboarding_router.dart';
 import 'package:novaride_driver/features/driver/onboarding/documents/documents_screen.dart';
 import 'package:provider/provider.dart';
@@ -25,6 +26,12 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
   final plateController = TextEditingController();
   final otherBrandController = TextEditingController();
   final customVehicleTypeController = TextEditingController();
+  final yearController = TextEditingController();
+
+  /// "Other" picked in a dropdown: the driver types the value instead. Tracked here, not by
+  /// comparing the brand to "Other", because the typed text replaces that value.
+  bool _otherBrand = false;
+  bool _manualYear = false;
 
   final Map<String, List<String>> carData = {
     "Toyota": ["Corolla", "Camry", "Yaris"],
@@ -70,6 +77,9 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
     plateController.clear();
     otherBrandController.clear();
     customVehicleTypeController.clear();
+    yearController.clear();
+    _otherBrand = false;
+    _manualYear = false;
     carProvider.reset();
     carProvider.setVehicleType(type);
   }
@@ -97,6 +107,28 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
         ),
       ),
     );
+  }
+
+  /// "Other" is stored as an English key; show it in the app's language.
+  String _label(String item, AppLocalizations local) => item == 'Other' ? local.other : item;
+
+  /// Select a brand: "Other" opens a text field, anything else is the brand itself.
+  void _pickBrand(String? val) {
+    if (val == 'Other') {
+      setState(() => _otherBrand = true);
+      final typed = otherBrandController.text.trim();
+      carProvider.setBrand(typed.isEmpty ? null : typed);
+    } else {
+      setState(() => _otherBrand = false);
+      carProvider.setBrand(val);
+    }
+  }
+
+  /// A typed year, or null when it is not a plausible manufacture year.
+  String? _validYear(String raw) {
+    final y = int.tryParse(raw.trim());
+    if (y == null || y < 1950 || y > DateTime.now().year + 1) return null;
+    return y.toString();
   }
 
   // نجمة حمراء للحقول المطلوبة
@@ -296,23 +328,23 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
                 const SizedBox(height: 6),
                 DropdownSearch<String>(
                   items: brands,
-                  selectedItem: carProvider.car.brand,
+                  itemAsString: (b) => _label(b, local),
+                  selectedItem: _otherBrand ? 'Other' : carProvider.car.brand,
                   popupProps: PopupProps.dialog(showSearchBox: true),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: inputDecoration(),
                   ),
-                  onChanged: (val) {
-                    carProvider.setBrand(val);
-                  },
+                  onChanged: _pickBrand,
                 ),
                 const SizedBox(height: 15),
-                if (carProvider.car.brand == "Other") ...[
+                if (_otherBrand) ...[
                   requiredLabel(local.enterOtherBrand),
                   const SizedBox(height: 6),
                   TextField(
                     controller: otherBrandController,
                     decoration: inputDecoration(hint: local.enterOtherBrand),
-                    onChanged: (val) => carProvider.setBrand(val),
+                    onChanged: (val) =>
+                        carProvider.setBrand(val.trim().isEmpty ? null : val.trim()),
                   ),
                   const SizedBox(height: 15),
                 ],
@@ -352,24 +384,24 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
                 requiredLabel(local.motorcycleBrand),
                 const SizedBox(height: 6),
                 DropdownSearch<String>(
-                  items: ["Honda", "Yamaha", "Kawasaki", "Suzuki", "Other"],
-                  selectedItem: carProvider.car.brand,
+                  items: const ["Honda", "Yamaha", "Kawasaki", "Suzuki", "Other"],
+                  itemAsString: (b) => _label(b, local),
+                  selectedItem: _otherBrand ? 'Other' : carProvider.car.brand,
                   popupProps: PopupProps.dialog(showSearchBox: true),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: inputDecoration(),
                   ),
-                  onChanged: (val) {
-                    carProvider.setBrand(val);
-                  },
+                  onChanged: _pickBrand,
                 ),
                 const SizedBox(height: 15),
-                if (carProvider.car.brand == "Other") ...[
+                if (_otherBrand) ...[
                   requiredLabel(local.enterOtherBrand),
                   const SizedBox(height: 6),
                   TextField(
                     controller: otherBrandController,
                     decoration: inputDecoration(hint: local.enterOtherBrand),
-                    onChanged: (val) => carProvider.setBrand(val),
+                    onChanged: (val) =>
+                        carProvider.setBrand(val.trim().isEmpty ? null : val.trim()),
                   ),
                   const SizedBox(height: 15),
                 ],
@@ -437,14 +469,41 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
                 requiredLabel(local.vehicleYear),
                 const SizedBox(height: 6),
                 DropdownSearch<String>(
-                  items: years,
-                  selectedItem: carProvider.car.year,
+                  // Older cars are not in the list: "Other" lets the driver type the year.
+                  items: [...years, 'Other'],
+                  itemAsString: (y) => _label(y, local),
+                  selectedItem: _manualYear ? 'Other' : carProvider.car.year,
                   popupProps: const PopupProps.menu(showSearchBox: true),
                   dropdownDecoratorProps: DropDownDecoratorProps(
                     dropdownSearchDecoration: inputDecoration(),
                   ),
-                  onChanged: (val) => carProvider.setYear(val),
+                  onChanged: (val) {
+                    if (val == 'Other') {
+                      setState(() => _manualYear = true);
+                      carProvider.setYear(_validYear(yearController.text));
+                    } else {
+                      setState(() => _manualYear = false);
+                      carProvider.setYear(val);
+                    }
+                  },
                 ),
+                if (_manualYear) ...[
+                  const SizedBox(height: 15),
+                  TextField(
+                    controller: yearController,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: inputDecoration(hint: local.vehicleYear).copyWith(
+                      counterText: '',
+                      errorText: yearController.text.isNotEmpty &&
+                              _validYear(yearController.text) == null
+                          ? local.yearInvalid
+                          : null,
+                    ),
+                    onChanged: (val) => carProvider.setYear(_validYear(val)),
+                  ),
+                ],
                 const SizedBox(height: 40),
               ],
 

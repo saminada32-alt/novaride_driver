@@ -40,6 +40,7 @@ class Api {
   static const String balanceMe = '/balance/me';
   static const String balancePayout = '/balance/me/payout';
   static const String balancePayouts = '/balance/me/payouts';
+  static const String balancePayoutAccount = '/balance/me/payout-account';
 
   // Earnings
   static const String earningsDashboard = '/earnings/me/dashboard';
