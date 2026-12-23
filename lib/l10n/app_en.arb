@@ -289,6 +289,8 @@
   "save": "Save",
   "modelLabel": "Model",
   "yearLabel": "Year",
+  "plateNewFormatHint": "e.g. 21-61293 (2 digits then 5 digits)",
+  "plateInvalid": "Invalid plate: 2 digits then 5 digits (e.g. 21-61293)",
   "plateLabel": "Plate",
   "colorLabel": "Color",
   "vehicleImageLabel": "Vehicle",
@@ -320,6 +322,8 @@
   "driverFaqSupportA": "Use Support & Help to call us, submit a complaint, or reach us on WhatsApp and email.",
   "driverFaqTripCancelQ": "What happens if a trip is canceled?",
   "driverFaqTripCancelA": "If a trip is canceled, you will be notified immediately. Earnings for completed trips remain unaffected.",
+  "birthDateHint": "DD/MM/YYYY (e.g. 15/03/1985)",
+  "birthDateInvalid": "Invalid date of birth",
   "ageError": "You must be at least 18 years old.",
   "nameError": "Name must be at least 3 letters.",
   "idError": "ID number must be at least 6 digits.",
@@ -641,5 +645,8 @@
   "prepaidReceiptDuplicate": "This screenshot was already used for another top-up",
     "amountToCollect": "Amount to collect",
     "debtIncludedNote": "Includes {amount} from the rider's earlier cancellation fee",
-    "@debtIncludedNote": {"placeholders":{"amount":{"type":"String"}}}
+    "@debtIncludedNote": {"placeholders":{"amount":{"type":"String"}}},
+    "incomingSecondsUnit": "sec",
+    "earningsPeriodTotal": "Total {total}",
+    "@earningsPeriodTotal": {"placeholders": {"total": {"type": "String"}}}
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'core/services/app_controller.dart';
 import 'core/services/crash_diagnostics.dart';
@@ -15,6 +16,7 @@ class MyApp extends StatelessWidget {
     final ctrl = context.watch<AppController>();
 
     return MaterialApp(
+      theme: AppTheme.light(),
       navigatorKey: CrashDiagnostics.navigatorKey,
       debugShowCheckedModeBanner: false,
       locale: ctrl.locale,

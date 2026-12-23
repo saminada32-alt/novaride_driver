@@ -1,3 +1,4 @@
+import '../../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../content/content_service.dart';
@@ -38,7 +39,7 @@ class _DriverFaqScreenState extends State<DriverFaqScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(local.driverFaq), centerTitle: true),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonList(rowHeight: 60, leading: false)
           : ListView(
               padding: const EdgeInsets.all(24),
               children: [

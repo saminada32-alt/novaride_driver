@@ -1,3 +1,4 @@
+import '../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
 import '../../../core/services/location_permission.dart';
@@ -146,7 +147,7 @@ class _DriverPreferencesScreenState extends State<DriverPreferencesScreen> {
         centerTitle: true,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonList(rowHeight: 64, leading: false)
           : ListView(
               padding: const EdgeInsets.all(20),
               children: [

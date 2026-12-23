@@ -1,3 +1,4 @@
+import '../../../core/widgets/skeleton.dart';
 import 'package:novaride_driver/core/utils/api_error_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -305,7 +306,7 @@ class _DriverWalletScreenState extends State<DriverWalletScreen> {
         centerTitle: true,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonPage()
           : _error
           ? Center(
               child: Padding(
@@ -324,7 +325,7 @@ class _DriverWalletScreenState extends State<DriverWalletScreen> {
                     ElevatedButton(
                       onPressed: _load,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green.shade700,
+                        backgroundColor: const Color(0xFF111111),
                       ),
                       child: Text(t.retry, style: const TextStyle(color: Colors.white)),
                     ),
@@ -396,7 +397,7 @@ class _DriverWalletScreenState extends State<DriverWalletScreen> {
                     child: ElevatedButton(
                       onPressed: _withdraw,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green.shade700,
+                        backgroundColor: const Color(0xFF111111),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

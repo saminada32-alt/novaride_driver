@@ -1,3 +1,4 @@
+import '../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import 'prepaid_wallet_service.dart';
@@ -65,7 +66,7 @@ class _PrepaidWalletScreenState extends State<PrepaidWalletScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Colors.green))
+          ? const SkeletonPage()
           : RefreshIndicator(
               color: Colors.green,
               onRefresh: _load,
@@ -173,7 +174,7 @@ class _PrepaidWalletScreenState extends State<PrepaidWalletScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0f2027), Color(0xFF203a43), Color(0xFF2c5364)],
+          colors: [Color(0xFF111111), Color(0xFF1F1F1F), Color(0xFF2B2B2B)],
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [

@@ -1,3 +1,4 @@
+import '../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import '../../../core/widgets/a11y.dart';
 import '../../../core/widgets/empty_illustration.dart';
@@ -55,7 +56,7 @@ class _DriverIncentivesScreenState extends State<DriverIncentivesScreen> {
         foregroundColor: Colors.white,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Colors.green))
+          ? const SkeletonList(rowHeight: 88)
           : RefreshIndicator(
               onRefresh: _load,
               child: _zones.isEmpty
@@ -79,7 +80,7 @@ class _DriverIncentivesScreenState extends State<DriverIncentivesScreen> {
                             child: ElevatedButton(
                               onPressed: _load,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green,
+                                backgroundColor: const Color(0xFF111111),
                               ),
                               child: Text(
                                 t.retry,

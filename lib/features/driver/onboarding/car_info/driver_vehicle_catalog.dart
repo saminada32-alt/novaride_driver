@@ -29,8 +29,13 @@ class DriverVehicleCatalog {
 
   static final List<DriverVehicleType> fallback = [
     const DriverVehicleType(id: 'car', labelAr: 'سيارة', labelEn: 'Car', icon: Icons.directions_car),
-    const DriverVehicleType(id: 'motorcycle', labelAr: 'موتور', labelEn: 'Motorcycle', icon: Icons.motorcycle),
+    const DriverVehicleType(id: 'taxi', labelAr: 'تكسي أصفر', labelEn: 'Yellow taxi', icon: Icons.local_taxi),
+    const DriverVehicleType(id: 'suv', labelAr: 'جيب', labelEn: 'SUV', icon: Icons.directions_car_filled),
+    const DriverVehicleType(id: 'vip', labelAr: 'VIP', labelEn: 'VIP', icon: Icons.workspace_premium),
+    const DriverVehicleType(id: 'airport', labelAr: 'سيارة مطار', labelEn: 'Airport', icon: Icons.flight),
     const DriverVehicleType(id: 'van', labelAr: 'فان', labelEn: 'Van', icon: Icons.airport_shuttle),
+    const DriverVehicleType(id: 'microbus', labelAr: 'مكرو', labelEn: 'Microbus', icon: Icons.directions_bus),
+    const DriverVehicleType(id: 'motorcycle', labelAr: 'موتور', labelEn: 'Motorcycle', icon: Icons.motorcycle),
     const DriverVehicleType(id: 'water_tanker', labelAr: 'صهريج مياه', labelEn: 'Water tanker', icon: Icons.water),
     const DriverVehicleType(id: 'moving_truck', labelAr: 'نقل عفش', labelEn: 'Moving truck', icon: Icons.local_shipping),
     const DriverVehicleType(id: 'car_wash', labelAr: 'غسيل سيارات', labelEn: 'Car wash', icon: Icons.cleaning_services),
@@ -82,6 +87,16 @@ class DriverVehicleCatalog {
         return Icons.electric_scooter_rounded;
       case 'van':
         return Icons.airport_shuttle;
+      case 'taxi':
+        return Icons.local_taxi;
+      case 'suv':
+        return Icons.directions_car_filled;
+      case 'vip':
+        return Icons.workspace_premium;
+      case 'airport':
+        return Icons.flight;
+      case 'microbus':
+        return Icons.directions_bus;
       case 'water_tanker':
         return Icons.water;
       case 'moving_truck':

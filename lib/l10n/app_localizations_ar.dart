@@ -856,6 +856,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yearLabel => 'السنة';
 
   @override
+  String get plateNewFormatHint => 'مثال: 21-61293 (رقمان ثم 5 أرقام)';
+
+  @override
+  String get plateInvalid => 'رقم اللوحة غير صحيح: رقمان ثم 5 أرقام (مثال 21-61293)';
+
+  @override
   String get plateLabel => 'رقم اللوحة';
 
   @override
@@ -947,6 +953,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get driverFaqTripCancelA => 'إذا تم إلغاء الرحلة، ستتلقى إشعاراً فورياً. الأرباح الخاصة بالرحلات المكتملة تبقى دون تغيير.';
+
+  @override
+  String get birthDateHint => 'يوم/شهر/سنة (مثال 15/03/1985)';
+
+  @override
+  String get birthDateInvalid => 'تاريخ الميلاد غير صحيح';
 
   @override
   String get ageError => 'يجب أن يكون عمرك 18 سنة على الأقل.';
@@ -1817,5 +1829,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String debtIncludedNote(String amount) {
     return 'يشمل $amount رسم إلغاء سابقاً على الراكب';
+  }
+
+  @override
+  String get incomingSecondsUnit => 'ثانية';
+
+  @override
+  String earningsPeriodTotal(String total) {
+    return 'المجموع $total';
   }
 }

@@ -1,5 +1,7 @@
 // lib/features/driver/trips/trips_page.dart
 // lib/features/driver/trips/trips_page.dart
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/widgets/fare_with_promo.dart';
@@ -71,9 +73,7 @@ class _TripsPageState extends State<TripsPage> {
     final provider = context.watch<RidesProvider>();
 
     if (provider.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: Colors.green),
-      );
+      return const SkeletonList(rowHeight: 96);
     }
 
     return Column(
@@ -93,56 +93,19 @@ class _TripsPageState extends State<TripsPage> {
         // ─── List ─────────────────────────────────────────────
         Expanded(
           child: provider.trips.isEmpty && provider.error != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.cloud_off_rounded, size: 64, color: Colors.grey[400]),
-                        const SizedBox(height: 12),
-                        Text(
-                          t.genericLoadError,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey[600]),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: () => provider.loadTrips(),
-                          style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                          child: Text(t.retry, style: const TextStyle(color: Colors.white)),
-                        ),
-                      ],
-                    ),
-                  ),
+              ? EmptyState(
+                  icon: Icons.cloud_off_rounded,
+                  title: t.genericLoadError,
+                  actionLabel: t.retry,
+                  onAction: () => provider.loadTrips(),
                 )
               : provider.trips.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // استبدلنا الأيقونة بصورة من الأصول
-                      SizedBox(
-                        width: 200,
-                        height: 200,
-                        child: Image.asset(
-                          'assets/images/confused.png',
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Icon(
-                              Icons.history,
-                              size: 64,
-                              color: Colors.grey,
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        t.noTrips,
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
-                    ],
+              ? RefreshIndicator(
+                  color: Colors.green,
+                  onRefresh: () => provider.loadTrips(),
+                  child: EmptyState(
+                    icon: Icons.route_rounded,
+                    title: t.noTrips,
                   ),
                 )
               : RefreshIndicator(

@@ -1,3 +1,4 @@
+import '../../../core/widgets/skeleton.dart';
 import 'package:novaride_driver/core/utils/api_error_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,7 +44,7 @@ class _DriverReferralScreenState extends State<DriverReferralScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(t.referralsTitle)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonPage()
           : Padding(
               padding: const EdgeInsets.all(20),
               child: Column(

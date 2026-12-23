@@ -94,7 +94,7 @@ class DriverHomeMap extends StatelessWidget {
                 t.todayEarningsBar(CurrencyUtils.formatSyp(todayEarnings)),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1a1a2e),
+                  color: Color(0xFF111111),
                 ),
               ),
             ),

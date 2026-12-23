@@ -108,6 +108,7 @@ flutter:
   generate: true
   assets:
     - assets/images/
+    - assets/images/vehicles/
   uses-material-design: true
   # في كلا التطبيقين
 flutter_launcher_icons:
@@ -140,6 +141,12 @@ flutter_launcher_icons:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  # Cairo (SIL Open Font License 1.1) - one Arabic + Latin family everywhere.
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

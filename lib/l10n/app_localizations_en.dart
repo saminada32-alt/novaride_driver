@@ -856,6 +856,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yearLabel => 'Year';
 
   @override
+  String get plateNewFormatHint => 'e.g. 21-61293 (2 digits then 5 digits)';
+
+  @override
+  String get plateInvalid => 'Invalid plate: 2 digits then 5 digits (e.g. 21-61293)';
+
+  @override
   String get plateLabel => 'Plate';
 
   @override
@@ -947,6 +953,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverFaqTripCancelA => 'If a trip is canceled, you will be notified immediately. Earnings for completed trips remain unaffected.';
+
+  @override
+  String get birthDateHint => 'DD/MM/YYYY (e.g. 15/03/1985)';
+
+  @override
+  String get birthDateInvalid => 'Invalid date of birth';
 
   @override
   String get ageError => 'You must be at least 18 years old.';
@@ -1817,5 +1829,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debtIncludedNote(String amount) {
     return 'Includes $amount from the rider\'s earlier cancellation fee';
+  }
+
+  @override
+  String get incomingSecondsUnit => 'sec';
+
+  @override
+  String earningsPeriodTotal(String total) {
+    return 'Total $total';
   }
 }

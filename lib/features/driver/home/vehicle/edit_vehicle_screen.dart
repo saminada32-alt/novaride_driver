@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/plate_format.dart';
 import 'package:provider/provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/providers/auth_provider.dart';
@@ -16,6 +17,10 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
   late TextEditingController _brand;
   late TextEditingController _year;
   late TextEditingController _plate;
+  String _originalPlate = '';
+  bool get _freePlate => SyrianPlate.usesFreeText(
+    context.read<VehicleProvider>().vehicle?.type,
+  );
   late TextEditingController _color;
 
   @override
@@ -24,6 +29,7 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
     final v = context.read<VehicleProvider>().vehicle;
     _brand = TextEditingController(text: v?.brand ?? '');
     _year = TextEditingController(text: v?.year ?? '');
+    _originalPlate = (v?.plateNumber ?? '').trim();
     _plate = TextEditingController(text: v?.plateNumber ?? '');
     _color = TextEditingController(text: v?.color ?? '');
   }
@@ -49,7 +55,7 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
       token: token,
       brand: _brand.text.trim(),
       year: _year.text.trim(),
-      plate: _plate.text.trim(),
+      plate: _freePlate ? _plate.text.trim() : SyrianPlate.normalize(_plate.text),
       color: _color.text.trim(),
     );
 
@@ -67,7 +73,7 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(t.actionFailed),
+          content: Text(provider.saveError ?? t.actionFailed),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -120,7 +126,21 @@ class _EditVehicleScreenState extends State<EditVehicleScreen> {
                 },
               ),
               const SizedBox(height: 14),
-              _field(_plate, t.plateLabel, Icons.numbers),
+              _field(
+                _plate,
+                t.plateLabel,
+                Icons.numbers,
+                type: _freePlate ? TextInputType.text : TextInputType.number,
+                validator: (v) {
+                  final text = v?.trim() ?? '';
+                  if (text.isEmpty) return t.fieldRequired;
+                  // Motorcycles, taxis and microbuses have no fixed plate format.
+                  if (_freePlate) return null;
+                  // An unchanged plate is accepted as is (older vehicles keep their old plate).
+                  if (text == _originalPlate) return null;
+                  return SyrianPlate.isValid(text) ? null : t.plateInvalid;
+                },
+              ),
               const SizedBox(height: 14),
               _field(_color, t.colorLabel, Icons.color_lens),
               const SizedBox(height: 32),

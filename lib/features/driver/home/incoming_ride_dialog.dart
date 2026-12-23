@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/widgets/fare_with_promo.dart';
+import '../../../../core/widgets/vehicle_image.dart';
+import '../onboarding/car_info/driver_vehicle_catalog.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../driver/home/rides/model/ride_model.dart';
 
@@ -21,27 +24,28 @@ class IncomingRideDialog extends StatefulWidget {
   State<IncomingRideDialog> createState() => IncomingRideDialogState();
 }
 
+/// How long the driver has to accept an offer (the server waits the same time per wave).
+const int kOfferSeconds = 40;
+
 class IncomingRideDialogState extends State<IncomingRideDialog>
     with SingleTickerProviderStateMixin {
-  int _countdown = 20;
+  static const _green = Color(0xFF16A34A);
+
+  int _countdown = kOfferSeconds;
   Timer? _timer;
   Timer? _ringTimer;
-  late AnimationController _ringCtrl;
-  late Animation<double> _ring;
+  // Drives the big ring smoothly over the whole offer time.
+  late AnimationController _arc;
   bool _submitting = false;
 
   @override
   void initState() {
     super.initState();
 
-    _ringCtrl = AnimationController(
+    _arc = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 1),
-    )..repeat(reverse: true);
-    _ring = Tween<double>(
-      begin: 0.9,
-      end: 1.05,
-    ).animate(CurvedAnimation(parent: _ringCtrl, curve: Curves.easeInOut));
+      duration: const Duration(seconds: kOfferSeconds),
+    )..forward();
 
     HapticFeedback.heavyImpact();
     _ringTimer = Timer.periodic(const Duration(seconds: 2), (_) {
@@ -64,7 +68,7 @@ class IncomingRideDialogState extends State<IncomingRideDialog>
   void dispose() {
     _timer?.cancel();
     _ringTimer?.cancel();
-    _ringCtrl.dispose();
+    _arc.dispose();
     super.dispose();
   }
 
@@ -74,308 +78,318 @@ class IncomingRideDialogState extends State<IncomingRideDialog>
     return '${d.day}/${d.month} · $h:$m';
   }
 
+  Color get _ringColor => _countdown <= 5
+      ? const Color(0xFFEF4444)
+      : _countdown <= 15
+      ? const Color(0xFFF59E0B)
+      : const Color(0xFF22C55E);
+
+  /// The vehicle the rider asked for, named in the app's language.
+  String? _vehicleName(bool isArabic) {
+    final id =
+        VehicleImage.assetKey(widget.ride.vehicleType) ??
+        widget.ride.vehicleType;
+    if (id == null || id.isEmpty) return null;
+    if (id == 'women') return isArabic ? 'رحلة نسائية' : 'Women ride';
+    for (final t in [
+      ...DriverVehicleCatalog.types,
+      ...DriverVehicleCatalog.fallback,
+    ]) {
+      if (t.id == id) return isArabic ? t.labelAr : t.labelEn;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final ride = widget.ride;
     final eta = ride.etaMinutes;
+    final vehicleName = _vehicleName(isArabic);
+    final maxH = MediaQuery.of(context).size.height * 0.92;
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.fromLTRB(12, 24, 12, 20),
+      insetPadding: const EdgeInsets.fromLTRB(10, 24, 10, 14),
       alignment: Alignment.bottomCenter,
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 30)],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-              decoration: const BoxDecoration(
-                color: Color(0xFF1a1a2e),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              child: Column(
-                children: [
-                  ScaleTransition(
-                    scale: _ring,
-                    child: Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: Colors.green.shade500,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.green.withValues(alpha: 0.45),
-                            blurRadius: 20,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.directions_car_rounded,
-                        color: Colors.white,
-                        size: 36,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    t.incomingRideTitle,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    t.incomingOfferSubtitle,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 13,
-                    ),
-                  ),
-                  if (eta != null) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: Colors.green.withValues(alpha: 0.35),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxH),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF111111), Color(0xFF1F1F1F)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 36)],
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Title and the vehicle that was asked for
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        t.incomingRideTitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.navigation_rounded,
-                                color: Colors.green.shade300,
-                                size: 22,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                t.incomingReachPickup(eta),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.15,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
                     ),
-                  ],
-                  if (ride.scheduledAt != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.event_rounded,
-                              color: Colors.lightBlueAccent, size: 16),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              t.incomingScheduledPickup(
-                                _fmtScheduled(ride.scheduledAt!.toLocal()),
-                              ),
+                    if (vehicleName != null)
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            VehicleImage(
+                              vehicleId: ride.vehicleType ?? 'car',
+                              width: 44,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              vehicleName,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.timer_outlined,
-                        color: _countdown <= 5 ? Colors.red : Colors.white70,
-                        size: 14,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        t.incomingRideSec(_countdown),
-                        style: TextStyle(
-                          color: _countdown <= 5
-                              ? Colors.red.shade300
-                              : Colors.white70,
-                          fontWeight: FontWeight.w600,
+                          ],
                         ),
                       ),
-                    ],
+                  ],
+                ),
+                const SizedBox(height: 18),
+
+                // The big countdown ring
+                SizedBox(
+                  width: 176,
+                  height: 176,
+                  child: AnimatedBuilder(
+                    animation: _arc,
+                    builder: (_, _) => CustomPaint(
+                      painter: _CountdownRingPainter(
+                        progress: 1 - _arc.value,
+                        color: _ringColor,
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$_countdown',
+                              style: TextStyle(
+                                color: _countdown <= 5
+                                    ? const Color(0xFFFCA5A5)
+                                    : Colors.white,
+                                fontSize: 64,
+                                height: 1,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              t.incomingSecondsUnit,
+                              style: const TextStyle(
+                                color: Colors.white60,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
+                ),
+                const SizedBox(height: 14),
+
+                // The price, as large as the countdown
+                FareWithPromo(
+                  ride: ride,
+                  compact: true,
+                  alignment: CrossAxisAlignment.center,
+                  fareStyle: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 44,
+                    height: 1.05,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _pill(
+                      Icons.straighten_rounded,
+                      ride.estimatedDistanceKm != null
+                          ? t.distanceKmUnit(
+                              ride.estimatedDistanceKm!.toStringAsFixed(1),
+                            )
+                          : '—',
+                    ),
+                    if (eta != null)
+                      _pill(
+                        Icons.navigation_rounded,
+                        t.incomingReachPickup(eta),
+                      ),
+                    if (ride.paymentMethod != null)
+                      _pill(
+                        ride.paymentMethod == 'sham_cash'
+                            ? Icons.phone_android_rounded
+                            : Icons.payments_rounded,
+                        ride.paymentMethod == 'sham_cash' ? t.shamCash : t.cash,
+                      ),
+                  ],
+                ),
+                if (ride.scheduledAt != null) ...[
                   const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: _countdown / 20,
-                      backgroundColor: Colors.white24,
-                      color: _countdown <= 5
-                          ? Colors.red.shade400
-                          : Colors.green.shade400,
-                      minHeight: 5,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.event_rounded,
+                          color: Colors.white70,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            t.incomingScheduledPickup(
+                              _fmtScheduled(ride.scheduledAt!.toLocal()),
+                            ),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                const SizedBox(height: 16),
+
+                // Where from, where to
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Column(
                     children: [
-                      _stat(
-                        Icons.payments_rounded,
-                        ride,
-                        t.incomingRideFare,
-                        Colors.green,
-                        isFare: true,
+                      _locRow(
+                        _green,
+                        t.ridePickupLabel,
+                        ride.pickupAddress ??
+                            '${ride.pickupLat.toStringAsFixed(4)}, ${ride.pickupLng.toStringAsFixed(4)}',
                       ),
-                      Container(
-                        width: 1,
-                        height: 48,
-                        color: Colors.grey.shade200,
-                      ),
-                      _stat(
-                        Icons.straighten_rounded,
-                        ride.estimatedDistanceKm != null
-                            ? t.distanceKmUnit(
-                                ride.estimatedDistanceKm!.toStringAsFixed(1),
-                              )
-                            : '—',
-                        t.incomingRideDistance,
-                        Colors.blue,
-                      ),
-                      Container(
-                        width: 1,
-                        height: 48,
-                        color: Colors.grey.shade200,
-                      ),
-                      _stat(
-                        Icons.schedule_rounded,
-                        eta != null ? '$eta ${t.minutesShort}' : '—',
-                        t.incomingRideEta,
-                        Colors.orange,
+                      for (var i = 0; i < ride.waypoints.length; i++) ...[
+                        _link(),
+                        _locRow(
+                          const Color(0xFFF59E0B),
+                          '${t.multiStopLabel} ${i + 1}',
+                          ride.waypoints[i].address ??
+                              '${ride.waypoints[i].lat.toStringAsFixed(4)}, ${ride.waypoints[i].lng.toStringAsFixed(4)}',
+                        ),
+                      ],
+                      _link(),
+                      _locRow(
+                        const Color(0xFFEF4444),
+                        t.rideDropoffLabel,
+                        ride.dropoffAddress ??
+                            '${ride.dropoffLat.toStringAsFixed(4)}, ${ride.dropoffLng.toStringAsFixed(4)}',
+                        square: true,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  const Divider(height: 1),
-                  const SizedBox(height: 16),
-                  _locRow(
-                    Icons.radio_button_checked_rounded,
-                    Colors.green,
-                    t.ridePickupLabel,
-                    ride.pickupAddress ??
-                        '${ride.pickupLat.toStringAsFixed(4)}, ${ride.pickupLng.toStringAsFixed(4)}',
-                  ),
-                  for (var i = 0; i < ride.waypoints.length; i++) ...[
-                    const SizedBox(height: 8),
-                    _locRow(
-                      Icons.more_vert_rounded,
-                      Colors.orange,
-                      '${t.multiStopLabel} ${i + 1}',
-                      ride.waypoints[i].address ??
-                          '${ride.waypoints[i].lat.toStringAsFixed(4)}, ${ride.waypoints[i].lng.toStringAsFixed(4)}',
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  _locRow(
-                    Icons.location_on_rounded,
-                    Colors.red,
-                    t.rideDropoffLabel,
-                    ride.dropoffAddress ??
-                        '${ride.dropoffLat.toStringAsFixed(4)}, ${ride.dropoffLng.toStringAsFixed(4)}',
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
+                ),
+                const SizedBox(height: 18),
+
+                // Decline (small) and accept (big)
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 64,
+                      height: 64,
+                      child: Semantics(
+                        button: true,
+                        label: t.incomingRideDecline,
                         child: OutlinedButton(
                           onPressed: _submitting ? null : widget.onReject,
                           style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            padding: EdgeInsets.zero,
                             side: BorderSide(
-                              color: _submitting ? Colors.grey.shade300 : Colors.red,
+                              color: Colors.white.withValues(alpha: 0.25),
                               width: 1.5,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                           ),
-                          child: Text(
-                            t.incomingRideDecline,
-                            style: TextStyle(
-                              color: _submitting ? Colors.grey.shade400 : Colors.red,
-                              fontWeight: FontWeight.bold,
-                            ),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white70,
+                            size: 28,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 2,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: SizedBox(
+                        height: 64,
                         child: ElevatedButton(
                           onPressed: _submitting
                               ? null
                               : () {
                                   _timer?.cancel();
+                                  _arc.stop();
                                   setState(() => _submitting = true);
                                   widget.onAccept();
                                 },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green.shade600,
-                            disabledBackgroundColor: Colors.green.shade600,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            backgroundColor: _green,
+                            disabledBackgroundColor: _green,
+                            elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                            elevation: 4,
-                            shadowColor: Colors.green.withValues(alpha: 0.4),
                           ),
                           child: _submitting
                               ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
+                                  width: 26,
+                                  height: 26,
                                   child: CircularProgressIndicator(
                                     color: Colors.white,
-                                    strokeWidth: 2.5,
+                                    strokeWidth: 3,
                                   ),
                                 )
                               : Row(
@@ -384,72 +398,92 @@ class IncomingRideDialogState extends State<IncomingRideDialog>
                                     const Icon(
                                       Icons.check_rounded,
                                       color: Colors.white,
-                                      size: 20,
+                                      size: 26,
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      t.incomingRideAccept,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15,
+                                    Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          t.incomingRideAccept,
+                                          maxLines: 1,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 18,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                         ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _stat(
-    IconData icon,
-    dynamic val,
-    String label,
-    Color c, {
-    bool isFare = false,
-  }) =>
-      Column(
+  Widget _pill(IconData icon, String text) => ConstrainedBox(
+    constraints: BoxConstraints(
+      maxWidth: MediaQuery.of(context).size.width - 76,
+    ),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: c, size: 22),
-          const SizedBox(height: 6),
-          if (isFare && val is DriverRideModel)
-            FareWithPromo(
-              ride: val,
-              compact: true,
-              alignment: CrossAxisAlignment.center,
-              fareStyle: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: c,
-              ),
-            )
-          else
-            Text(
-              val.toString(),
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: c,
+          Icon(icon, color: Colors.white70, size: 15),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          const SizedBox(height: 2),
-          Text(label, style: TextStyle(fontSize: 10, color: Colors.grey[500])),
+          ),
         ],
-      );
+      ),
+    ),
+  );
 
-  Widget _locRow(IconData icon, Color c, String title, String sub) => Row(
+  Widget _link() => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Container(
+      margin: const EdgeInsetsDirectional.only(start: 5, top: 3, bottom: 3),
+      width: 2,
+      height: 14,
+      color: Colors.white24,
+    ),
+  );
+
+  Widget _locRow(Color c, String title, String sub, {bool square = false}) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, color: c, size: 18),
-          const SizedBox(width: 10),
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: c,
+              shape: square ? BoxShape.rectangle : BoxShape.circle,
+              borderRadius: square ? BorderRadius.circular(3) : null,
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,13 +491,18 @@ class IncomingRideDialogState extends State<IncomingRideDialog>
                 Text(
                   title,
                   style: const TextStyle(
+                    color: Colors.white54,
                     fontWeight: FontWeight.w600,
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                 ),
                 Text(
                   sub,
-                  style: TextStyle(color: Colors.grey[500], fontSize: 11),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -472,4 +511,60 @@ class IncomingRideDialogState extends State<IncomingRideDialog>
           ),
         ],
       );
+}
+
+/// A ring that empties clockwise as the offer runs out.
+class _CountdownRingPainter extends CustomPainter {
+  final double progress; // 1 = full, 0 = empty
+  final Color color;
+
+  _CountdownRingPainter({required this.progress, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 12.0;
+    final rect = Offset.zero & size;
+    final arcRect = rect.deflate(stroke / 2 + 2);
+
+    canvas.drawCircle(
+      rect.center,
+      arcRect.width / 2,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = Colors.white.withValues(alpha: 0.1),
+    );
+
+    final sweep = 2 * math.pi * progress.clamp(0.0, 1.0);
+    if (sweep <= 0) return;
+
+    // soft glow under the arc
+    canvas.drawArc(
+      arcRect,
+      -math.pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke + 8
+        ..strokeCap = StrokeCap.round
+        ..color = color.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.drawArc(
+      arcRect,
+      -math.pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CountdownRingPainter old) =>
+      old.progress != progress || old.color != color;
 }

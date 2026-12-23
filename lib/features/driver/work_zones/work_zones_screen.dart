@@ -1,3 +1,4 @@
+import '../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import '../../../core/services/work_zones_service.dart';
 import '../../../l10n/app_localizations.dart';
@@ -216,7 +217,7 @@ class _WorkZonesScreenState extends State<WorkZonesScreen> {
         child: const Icon(Icons.add),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonList(rowHeight: 80)
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(

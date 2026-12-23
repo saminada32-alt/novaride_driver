@@ -1092,7 +1092,7 @@ class _ActiveRideScreenState extends State<ActiveRideScreen>
                 const SizedBox(height: 8),
                 FloatingActionButton.small(
                   heroTag: 'navigate_active_ride',
-                  backgroundColor: const Color(0xFF1a1a2e),
+                  backgroundColor: const Color(0xFF111111),
                   tooltip: t.rideOpenInMaps,
                   onPressed: _openInMaps,
                   child: const Icon(Icons.navigation, color: Colors.white),

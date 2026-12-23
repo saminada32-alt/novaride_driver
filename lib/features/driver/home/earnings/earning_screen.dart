@@ -1,3 +1,4 @@
+import '../../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -10,6 +11,7 @@ import '../rides/screens/active_ride_ui.dart';
 import '../rides/service/rides_service.dart';
 import '../rides/widgets/trip_details_sheet.dart';
 import 'earning_export.dart';
+import 'earnings_bar_chart.dart';
 import 'model/earning_model.dart';
 import 'provider/earning_provider.dart';
 
@@ -56,7 +58,9 @@ class _EarningsPageState extends State<EarningsPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator(color: Colors.green)),
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: Colors.green),
+      ),
     );
 
     DriverRideModel? full;
@@ -109,7 +113,7 @@ class _EarningsPageState extends State<EarningsPage> {
 
     if (prov.isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator(color: Colors.green)),
+        body: SafeArea(child: SkeletonPage()),
       );
     }
 
@@ -136,7 +140,7 @@ class _EarningsPageState extends State<EarningsPage> {
                     final tok = auth.token;
                     if (tok != null) prov.loadEarnings(tok);
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF111111)),
                   child: Text(t.retry, style: const TextStyle(color: Colors.white)),
                 ),
               ],
@@ -191,20 +195,17 @@ class _EarningsPageState extends State<EarningsPage> {
               children: [
                 _mini(t.daily, e.today, Colors.blue, t),
                 const SizedBox(width: 8),
-                _mini(t.weekly, e.week, Colors.purple, t),
+                _mini(t.weekly, e.week, Colors.teal, t),
                 const SizedBox(width: 8),
                 _mini(t.monthly, e.month, Colors.orange, t),
               ],
             ),
             const SizedBox(height: 20),
-            if (prov.chartData.isNotEmpty) ...[
-              Text(
-                t.earningsBreakdown,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
-              ...prov.chartData.map((c) => _chartRow(c, prov.selectedTotal, t)),
-            ],
+            EarningsBarChart(
+              filter: prov.filter,
+              data: prov.chartData,
+              onFilter: prov.changeFilter,
+            ),
             const SizedBox(height: 24),
             Text(
               t.recentTransactions,
@@ -254,28 +255,6 @@ class _EarningsPageState extends State<EarningsPage> {
           ),
         ),
       );
-
-  Widget _chartRow(DailyEarning item, double total, AppLocalizations t) {
-    final pct = total > 0 ? item.amount / total : 0.0;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          SizedBox(width: 70, child: Text(item.label)),
-          Expanded(
-            child: LinearProgressIndicator(
-              value: pct,
-              color: Colors.green,
-              backgroundColor: Colors.green.withValues(alpha: .2),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text(CurrencyUtils.formatSypCompact(item.amount)),
-        ],
-      ),
-    );
-  }
 
   Widget _rideItem(RecentRide r, AppLocalizations t) {
     return Container(

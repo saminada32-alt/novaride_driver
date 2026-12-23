@@ -2,9 +2,11 @@
 //  CAR INFO SCREEN (MERGED + ENHANCED VERSION)
 // ———————————————————————————————————————————————
 // ملف: car_info_screen.dart (معدل)
+import '../../../../core/widgets/vehicle_image.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/utils/plate_format.dart';
 import 'package:novaride_driver/features/driver/navigation/driver_onboarding_router.dart';
 import 'package:novaride_driver/features/driver/onboarding/documents/documents_screen.dart';
 import 'package:provider/provider.dart';
@@ -86,23 +88,57 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
 
   Widget buildVehicleOption(String value, String label, IconData icon) {
     final selected = carProvider.car.vehicleType == value;
+    final hasPicture = VehicleImage.assetKey(value) != null;
     return GestureDetector(
       onTap: () => resetFields(value),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
         margin: const EdgeInsets.symmetric(vertical: 6),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? const Color(0xFFF6F6F6) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? Colors.green : Colors.grey,
-            width: 1.5,
+            color: selected ? const Color(0xFF111111) : Colors.grey.shade300,
+            width: selected ? 2 : 1.2,
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: selected ? Colors.green : Colors.black),
-            const SizedBox(width: 12),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+            // Our picture of the vehicle, the same one riders see.
+            hasPicture
+                ? VehicleImage(vehicleId: value, width: 104)
+                : SizedBox(
+                    width: 104,
+                    height: 52,
+                    child: Icon(icon, size: 30, color: Colors.black54),
+                  ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected ? const Color(0xFF111111) : Colors.transparent,
+                border: Border.all(
+                  color: selected ? const Color(0xFF111111) : Colors.grey.shade400,
+                  width: 1.5,
+                ),
+              ),
+              child: selected
+                  ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+                  : null,
+            ),
           ],
         ),
       ),
@@ -181,10 +217,12 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
       final c = carProvider.car;
       if (c.vehicleType == null) return false;
 
-      // فان
-      if (c.vehicleType == "van") {
+      // فان / مكرو
+      if (c.vehicleType == "van" || c.vehicleType == "microbus") {
         return c.passengerCount != null &&
-            (c.plateNumber?.isNotEmpty ?? false) &&
+            (c.vehicleType == "microbus"
+                ? (c.plateNumber?.trim().isNotEmpty ?? false)
+                : SyrianPlate.isValid(c.plateNumber)) &&
             c.year != null &&
             c.color != null;
       }
@@ -199,7 +237,7 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
 
       // صهريج ماء
       if (c.vehicleType == "water_tanker") {
-        return (c.plateNumber?.isNotEmpty ?? false) &&
+        return SyrianPlate.isValid(c.plateNumber) &&
             c.year != null &&
             c.color != null &&
             (c.tankerCapacity != null && c.tankerCapacity! > 0);
@@ -207,7 +245,7 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
 
       // نقل عفش
       if (c.vehicleType == "moving_truck") {
-        return (c.plateNumber?.isNotEmpty ?? false) &&
+        return SyrianPlate.isValid(c.plateNumber) &&
             c.year != null &&
             c.color != null &&
             (c.cargoVolume != null && c.cargoVolume! > 0);
@@ -215,7 +253,7 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
 
       // غسيل سيارات (خدمة) - نطلب فقط رقم اللوحة واللون والسنة أو حقل خدمة
       if (c.vehicleType == "car_wash") {
-        return (c.plateNumber?.isNotEmpty ?? false) &&
+        return SyrianPlate.isValid(c.plateNumber) &&
             c.year != null &&
             c.color != null &&
             (c.hasPressureWasher != null);
@@ -224,15 +262,17 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
       // نوع آخر (كتابة يدوية)
       if (c.vehicleType == "other") {
         return (c.customVehicleType?.trim().isNotEmpty ?? false) &&
-            (c.plateNumber?.isNotEmpty ?? false) &&
+            SyrianPlate.isValid(c.plateNumber) &&
             c.year != null &&
             c.color != null;
       }
 
-      // سيارات عادية
+      // سيارات عادية (جيب / VIP / تكسي كمان)
       return c.brand != null &&
           (c.brand != "Other" || (c.brand?.isNotEmpty ?? false)) &&
-          (c.plateNumber?.isNotEmpty ?? false) &&
+          (SyrianPlate.usesFreeText(c.vehicleType)
+              ? (c.plateNumber?.trim().isNotEmpty ?? false)
+              : SyrianPlate.isValid(c.plateNumber)) &&
           c.year != null &&
           c.color != null;
     }
@@ -311,17 +351,32 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
               const SizedBox(height: 6),
               TextField(
                 controller: plateController,
+                // New Syrian plate (NN-NNNNN): digits only. Motorcycles, taxis
+                // and microbuses keep free text.
+                keyboardType:
+                    SyrianPlate.usesFreeText(carProvider.car.vehicleType)
+                    ? TextInputType.text
+                    : TextInputType.number,
+                textDirection:
+                    SyrianPlate.usesFreeText(carProvider.car.vehicleType)
+                    ? null
+                    : TextDirection.ltr,
+                inputFormatters:
+                    SyrianPlate.usesFreeText(carProvider.car.vehicleType)
+                    ? null
+                    : [SyrianPlateFormatter()],
                 decoration: inputDecoration(
-                  hint: carProvider.car.vehicleType == "motorcycle"
+                  hint: SyrianPlate.usesFreeText(carProvider.car.vehicleType)
                       ? local.enterMotorPlate
-                      : local.enterPlate,
+                      : local.plateNewFormatHint,
                 ),
                 onChanged: (val) => carProvider.setPlateNumber(val),
               ),
               const SizedBox(height: 25),
 
               // السيارة (كما كانت)
-              if (carProvider.car.vehicleType == "car" ||
+              if (const {'car', 'suv', 'taxi', 'vip', 'airport'}
+                      .contains(carProvider.car.vehicleType) ||
                   carProvider.car.vehicleType == "wheelchair_accessible" ||
                   carProvider.car.vehicleType == "other") ...[
                 requiredLabel(local.manufacturer),
@@ -364,8 +419,9 @@ class _CarInfoScreenState extends State<CarInfoScreen> {
               ),
               const SizedBox(height: 25),
 
-              // الفان
-              if (carProvider.car.vehicleType == "van") ...[
+              // الفان والمكرو
+              if (carProvider.car.vehicleType == "van" ||
+                  carProvider.car.vehicleType == "microbus") ...[
                 requiredLabel(local.passengerCount),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(

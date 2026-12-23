@@ -103,8 +103,7 @@ class _LoginScreenState extends State<LoginScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            OtpScreen(phone: phone, role: 'DRIVER', isLogin: true),
+        builder: (_) => OtpScreen(phone: phone, role: 'DRIVER', isLogin: true),
       ),
     );
   }
@@ -161,152 +160,192 @@ class _LoginScreenState extends State<LoginScreen>
               padding: const EdgeInsets.all(24),
               child: FadeTransition(
                 opacity: _fade,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top bar
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                          color: Colors.black87,
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                        TextButton(
-                          onPressed: () =>
-                              ctrl.changeLanguage(isAr ? 'en' : 'ar'),
-                          child: Text(
-                            isAr ? 'EN' : 'AR',
-                            style: const TextStyle(color: Colors.black87),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 40),
-
-                    Text(
-                      local.loginTitle,
-                      style: const TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    Text(
-                      local.loginSubtitle,
-                      style: TextStyle(fontSize: 15, color: Colors.grey[600]),
-                    ),
-
-                    const SizedBox(height: 50),
-
-                    // Phone Input Card
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                        child: Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.65),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.8),
+                // Scrolls when the keyboard leaves too little room (small
+                // phones); the Spacer still pushes the footer down otherwise.
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Top bar
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.arrow_back_ios_new,
+                                    size: 20,
+                                  ),
+                                  color: Colors.black87,
+                                  onPressed: () => Navigator.pop(context),
+                                ),
+                                TextButton(
+                                  onPressed: () =>
+                                      ctrl.changeLanguage(isAr ? 'en' : 'ar'),
+                                  child: Text(
+                                    isAr ? 'EN' : 'AR',
+                                    style: const TextStyle(
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  CountryCodePicker(
-                                    onChanged: (c) => setState(
-                                      () => _code = c.dialCode ?? '+963',
-                                    ),
-                                    initialSelection: 'SY',
-                                    favorite: const ['+963', '+971', '+966'],
-                                  ),
-                                  Container(
-                                    width: 1,
-                                    height: 30,
-                                    color: Colors.grey.shade300,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _phoneCtrl,
-                                      keyboardType: TextInputType.number,
-                                      inputFormatters: [
-                                        FilteringTextInputFormatter.digitsOnly,
-                                      ],
-                                      maxLength: 9,
-                                      decoration: InputDecoration(
-                                        hintText: local.phoneHint,
-                                        hintStyle: TextStyle(
-                                          color: Colors.grey[400],
-                                        ),
-                                        border: InputBorder.none,
-                                        counterText: '',
-                                      ),
-                                      onChanged: _onPhoneChanged,
-                                    ),
-                                  ),
-                                ],
+
+                            const SizedBox(height: 40),
+
+                            Text(
+                              local.loginTitle,
+                              style: const TextStyle(
+                                fontSize: 34,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.5,
                               ),
+                            ),
 
-                              const SizedBox(height: 20),
+                            const SizedBox(height: 8),
 
-                              SizedBox(
-                                width: double.infinity,
-                                height: 55,
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.green,
-                                    disabledBackgroundColor:
-                                        Colors.green.shade200,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
+                            Text(
+                              local.loginSubtitle,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+
+                            const SizedBox(height: 50),
+
+                            // Phone Input Card
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(
+                                  sigmaX: 20,
+                                  sigmaY: 20,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.all(20),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.65),
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(
+                                      color: Colors.white.withOpacity(0.8),
                                     ),
-                                    elevation: 0,
                                   ),
-                                  onPressed: (_valid && !_sending) ? _send : null,
-                                  child: _sending
-                                      ? const SizedBox(
-                                          width: 22,
-                                          height: 22,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.white,
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          CountryCodePicker(
+                                            onChanged: (c) => setState(
+                                              () =>
+                                                  _code = c.dialCode ?? '+963',
+                                            ),
+                                            initialSelection: 'SY',
+                                            favorite: const [
+                                              '+963',
+                                              '+971',
+                                              '+966',
+                                            ],
                                           ),
-                                        )
-                                      : Text(
-                                          local.loginButton,
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.white,
+                                          Container(
+                                            width: 1,
+                                            height: 30,
+                                            color: Colors.grey.shade300,
                                           ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: TextField(
+                                              controller: _phoneCtrl,
+                                              keyboardType:
+                                                  TextInputType.number,
+                                              inputFormatters: [
+                                                FilteringTextInputFormatter
+                                                    .digitsOnly,
+                                              ],
+                                              maxLength: 9,
+                                              decoration: InputDecoration(
+                                                hintText: local.phoneHint,
+                                                hintStyle: TextStyle(
+                                                  color: Colors.grey[400],
+                                                ),
+                                                border: InputBorder.none,
+                                                counterText: '',
+                                              ),
+                                              onChanged: _onPhoneChanged,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+
+                                      const SizedBox(height: 20),
+
+                                      SizedBox(
+                                        width: double.infinity,
+                                        height: 55,
+                                        child: ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: const Color(
+                                              0xFF111111,
+                                            ),
+                                            disabledBackgroundColor:
+                                                Colors.grey.shade300,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                            elevation: 0,
+                                          ),
+                                          onPressed: (_valid && !_sending)
+                                              ? _send
+                                              : null,
+                                          child: _sending
+                                              ? const SizedBox(
+                                                  width: 22,
+                                                  height: 22,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 2,
+                                                        color: Colors.white,
+                                                      ),
+                                                )
+                                              : Text(
+                                                  local.loginButton,
+                                                  style: const TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
                                         ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+
+                            const Spacer(),
+
+                            Center(
+                              child: Text(
+                                'NovaRide Driver ©️ 2026',
+                                style: TextStyle(
+                                  color: Colors.grey[400],
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-
-                    const Spacer(),
-
-                    Center(
-                      child: Text(
-                        'NovaRide Driver ©️ 2026',
-                        style: TextStyle(color: Colors.grey[400], fontSize: 12),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

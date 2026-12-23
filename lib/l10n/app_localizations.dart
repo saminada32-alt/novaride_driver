@@ -1769,6 +1769,18 @@ abstract class AppLocalizations {
   /// **'Year'**
   String get yearLabel;
 
+  /// No description provided for @plateNewFormatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 21-61293 (2 digits then 5 digits)'**
+  String get plateNewFormatHint;
+
+  /// No description provided for @plateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid plate: 2 digits then 5 digits (e.g. 21-61293)'**
+  String get plateInvalid;
+
   /// No description provided for @plateLabel.
   ///
   /// In en, this message translates to:
@@ -1954,6 +1966,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If a trip is canceled, you will be notified immediately. Earnings for completed trips remain unaffected.'**
   String get driverFaqTripCancelA;
+
+  /// No description provided for @birthDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'DD/MM/YYYY (e.g. 15/03/1985)'**
+  String get birthDateHint;
+
+  /// No description provided for @birthDateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid date of birth'**
+  String get birthDateInvalid;
 
   /// No description provided for @ageError.
   ///
@@ -3628,6 +3652,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Includes {amount} from the rider\'s earlier cancellation fee'**
   String debtIncludedNote(String amount);
+
+  /// No description provided for @incomingSecondsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'sec'**
+  String get incomingSecondsUnit;
+
+  /// No description provided for @earningsPeriodTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total}'**
+  String earningsPeriodTotal(String total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

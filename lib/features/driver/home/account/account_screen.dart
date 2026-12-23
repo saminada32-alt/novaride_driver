@@ -1,3 +1,4 @@
+import '../../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/utils/profile_photo_picker.dart';
@@ -29,9 +30,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final prov = context.watch<AccountProvider>();
 
     if (prov.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: Colors.green),
-      );
+      return const SkeletonPage();
     }
     final user = prov.account;
     if (user == null && prov.error != null) {
@@ -54,7 +53,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   final token = context.read<AuthProvider>().token;
                   if (token != null) prov.loadAccount(token);
                 },
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF111111)),
                 child: Text(t.retry, style: const TextStyle(color: Colors.white)),
               ),
             ],

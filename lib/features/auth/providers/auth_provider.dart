@@ -298,13 +298,17 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   // ───────────────────────────────────────────────
   // SUBMIT APPLICATION
   // ───────────────────────────────────────────────
+  String? submitError;
+
   Future<bool> submitApplication() async {
+    submitError = null;
     if (_token == null) return false;
 
     try {
       await AuthService.instance.submitApplication(_token!);
       return true;
-    } catch (_) {
+    } catch (e) {
+      submitError = e is String ? e : null;
       return false;
     }
   }

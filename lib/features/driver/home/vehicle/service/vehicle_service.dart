@@ -31,7 +31,12 @@ class VehicleService {
         .timeout(const Duration(seconds: 15));
 
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('Failed to update vehicle');
+      String? msg;
+      try {
+        final m = jsonDecode(utf8.decode(res.bodyBytes))['message'];
+        msg = m is List ? m.join(', ') : m?.toString();
+      } catch (_) {}
+      throw Exception(msg ?? 'Failed to update vehicle');
     }
   }
 }

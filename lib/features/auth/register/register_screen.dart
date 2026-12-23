@@ -1,3 +1,4 @@
+import '../../../core/widgets/skeleton.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -209,7 +210,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 16),
               Expanded(
                 child: _loadingLegal
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const SkeletonList(count: 4, rowHeight: 64, leading: false)
                     : _legalDocs.isEmpty
                         ? SingleChildScrollView(
                             child: Text(

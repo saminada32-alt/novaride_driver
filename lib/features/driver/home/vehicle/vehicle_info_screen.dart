@@ -1,3 +1,4 @@
+import '../../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -6,6 +7,7 @@ import '../../../../core/widgets/app_network_image.dart';
 import 'model/vehicle_model.dart';
 import 'provider/vehicle_provider.dart';
 import 'edit_vehicle_screen.dart';
+import '../../onboarding/car_info/driver_vehicle_catalog.dart';
 
 class VehicleInfoScreen extends StatefulWidget {
   const VehicleInfoScreen({super.key});
@@ -44,7 +46,7 @@ class _VehicleInfoScreenState extends State<VehicleInfoScreen> {
         ),
       ),
       body: provider.isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.green))
+          ? const SkeletonPage()
           : (provider.vehicle == null && provider.error != null)
           ? Center(
               child: Padding(
@@ -65,7 +67,7 @@ class _VehicleInfoScreenState extends State<VehicleInfoScreen> {
                         final token = context.read<AuthProvider>().token;
                         if (token != null) provider.loadVehicle(token);
                       },
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF111111)),
                       child: Text(t.retry, style: const TextStyle(color: Colors.white)),
                     ),
                   ],
@@ -223,6 +225,14 @@ class _VehicleInfoScreenState extends State<VehicleInfoScreen> {
       case 'wheelchair_accessible':
         return t.wheelchairAccessible;
       default:
+        // taxi / suv / vip / microbus carry their own names in the catalog.
+        for (final e in DriverVehicleCatalog.fallback) {
+          if (e.id == type && type != 'car') {
+            return Localizations.localeOf(context).languageCode == 'ar'
+                ? e.labelAr
+                : e.labelEn;
+          }
+        }
         return t.car;
     }
   }

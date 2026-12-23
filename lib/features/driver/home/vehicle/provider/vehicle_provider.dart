@@ -10,6 +10,7 @@ class VehicleProvider extends ChangeNotifier {
   VehicleModel? _vehicle;
   bool _isLoading = false;
   bool isSaving = false;
+  String? saveError;
   String? _error;
 
   VehicleModel? get vehicle => _vehicle;
@@ -37,6 +38,7 @@ class VehicleProvider extends ChangeNotifier {
     required String color,
   }) async {
     isSaving = true;
+    saveError = null;
     notifyListeners();
     try {
       await _service.updateVehicle(token, {
@@ -55,7 +57,8 @@ class VehicleProvider extends ChangeNotifier {
       isSaving = false;
       notifyListeners();
       return true;
-    } catch (_) {
+    } catch (e) {
+      saveError = e.toString().replaceAll('Exception: ', '');
       isSaving = false;
       notifyListeners();
       return false;

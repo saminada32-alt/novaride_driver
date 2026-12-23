@@ -30,6 +30,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   final lastNameController = TextEditingController(); // ✅ جديد
   final idController = TextEditingController();
 
+  final birthController = TextEditingController();
   DateTime? selectedBirthDate;
 
   String? nameError;
@@ -122,9 +123,43 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     if (picked != null) {
       setState(() {
         selectedBirthDate = picked;
+        birthController.text = _formatBirth(picked);
         ageError = age < 18 ? local.ageError : null;
       });
     }
+  }
+
+  String _formatBirth(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+  /// Typed entry (DD/MM/YYYY, digits only): valid only for a real date between 1920 and today.
+  DateTime? _parseBirth(String text) {
+    final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length != 8) return null;
+    final day = int.parse(digits.substring(0, 2));
+    final month = int.parse(digits.substring(2, 4));
+    final year = int.parse(digits.substring(4, 8));
+    if (year < 1920 || month < 1 || month > 12 || day < 1) return null;
+    final d = DateTime(year, month, day);
+    // DateTime rolls 31/02 over to March: reject anything that changed.
+    if (d.year != year || d.month != month || d.day != day) return null;
+    if (d.isAfter(DateTime.now())) return null;
+    return d;
+  }
+
+  void _onBirthTyped(String text, AppLocalizations local) {
+    final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+    final parsed = _parseBirth(text);
+    setState(() {
+      selectedBirthDate = parsed;
+      if (digits.length < 8) {
+        ageError = null; // still typing
+      } else if (parsed == null) {
+        ageError = local.birthDateInvalid;
+      } else {
+        ageError = age < 18 ? local.ageError : null;
+      }
+    });
   }
 
   @override
@@ -276,31 +311,25 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
 
                 requiredLabel(local.birthDate, isArabic),
                 const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: () => pickDate(local),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: const Border.fromBorderSide(
-                        BorderSide(color: Colors.black),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_month_rounded,
-                          color: Colors.green,
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          selectedBirthDate == null
-                              ? local.selectBirthDate
-                              : "${selectedBirthDate!.day}/${selectedBirthDate!.month}/${selectedBirthDate!.year}",
-                        ),
-                      ],
+                TextField(
+                  controller: birthController,
+                  keyboardType: TextInputType.number,
+                  textDirection: TextDirection.ltr,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(8),
+                    _BirthDateFormatter(),
+                  ],
+                  decoration: inputDecoration(
+                    icon: Icons.calendar_month_rounded,
+                    hint: local.birthDateHint,
+                  ).copyWith(
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.edit_calendar_outlined),
+                      onPressed: () => pickDate(local),
                     ),
                   ),
+                  onChanged: (v) => _onBirthTyped(v, local),
                 ),
 
                 if (ageError != null)
@@ -409,6 +438,24 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Shows digits as DD/MM/YYYY while typing (the field only ever holds digits + slashes).
+class _BirthDateFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    final b = StringBuffer();
+    for (var i = 0; i < digits.length && i < 8; i++) {
+      if (i == 2 || i == 4) b.write('/');
+      b.write(digits[i]);
+    }
+    final text = b.toString();
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

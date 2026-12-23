@@ -1,6 +1,7 @@
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import '../../../core/services/notification_inbox_service.dart';
-import '../../../core/widgets/empty_illustration.dart';
 import '../../../l10n/app_localizations.dart';
 import '../onboarding/documents/documents_screen.dart';
 
@@ -75,11 +76,11 @@ class _DriverNotificationsScreenState extends State<DriverNotificationsScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonList(rowHeight: 78)
           : items.isEmpty
-          ? EmptyIllustration(
-              imageAsset: 'assets/images/Push notifications-bro.png',
-              message: t.notificationsEmpty,
+          ? EmptyState(
+              icon: Icons.notifications_none_rounded,
+              title: t.notificationsEmpty,
             )
           : RefreshIndicator(
               onRefresh: _refresh,

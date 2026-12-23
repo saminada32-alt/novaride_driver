@@ -287,6 +287,8 @@
   "save": "حفظ",
   "modelLabel": "الموديل",
   "yearLabel": "السنة",
+  "plateNewFormatHint": "مثال: 21-61293 (رقمان ثم 5 أرقام)",
+  "plateInvalid": "رقم اللوحة غير صحيح: رقمان ثم 5 أرقام (مثال 21-61293)",
   "plateLabel": "رقم اللوحة",
   "colorLabel": "اللون",
   "vehicleImageLabel": "السيارة",
@@ -318,6 +320,8 @@
   "driverFaqSupportA": "استخدم قسم الدعم والمساعدة للاتصال أو إرسال شكوى، أو تواصل عبر واتساب والبريد.",
   "driverFaqTripCancelQ": "ماذا يحدث إذا تم إلغاء رحلة؟",
   "driverFaqTripCancelA": "إذا تم إلغاء الرحلة، ستتلقى إشعاراً فورياً. الأرباح الخاصة بالرحلات المكتملة تبقى دون تغيير.",
+  "birthDateHint": "يوم/شهر/سنة (مثال 15/03/1985)",
+  "birthDateInvalid": "تاريخ الميلاد غير صحيح",
   "ageError": "يجب أن يكون عمرك 18 سنة على الأقل.",
   "nameError": "يجب أن يكون الاسم 3 أحرف على الأقل.",
   "idError": "يجب أن يكون رقم الهوية 6 أرقام على الأقل.",
@@ -640,5 +644,8 @@
   "prepaidReceiptDuplicate": "هذه الصورة استُخدمت سابقاً في طلب شحن آخر",
     "amountToCollect": "المبلغ المطلوب تحصيله",
     "debtIncludedNote": "يشمل {amount} رسم إلغاء سابقاً على الراكب",
-    "@debtIncludedNote": {"placeholders":{"amount":{"type":"String"}}}
+    "@debtIncludedNote": {"placeholders":{"amount":{"type":"String"}}},
+    "incomingSecondsUnit": "ثانية",
+    "earningsPeriodTotal": "المجموع {total}",
+    "@earningsPeriodTotal": {"placeholders": {"total": {"type": "String"}}}
 }

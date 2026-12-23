@@ -1,3 +1,4 @@
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/sham_cash_qr.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -132,7 +133,7 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Colors.green))
+          ? const SkeletonPage()
           : ListView(
               padding: const EdgeInsets.all(20),
               children: [
@@ -157,7 +158,7 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
   Widget _methodSelector() {
     final local = AppLocalizations.of(context)!;
     final options = [
-      (_TopupMethod.shamCash, local.shamCash, Icons.phone_android_rounded, Colors.purple),
+      (_TopupMethod.shamCash, local.shamCash, Icons.phone_android_rounded, Colors.blue),
       // Bank transfers are paused server-side (WALLET_BANK_ENABLED); hide the tab until re-enabled.
       if (_bankEnabled)
         (_TopupMethod.bank, local.bankTransfer, Icons.account_balance_rounded, Colors.blue),
@@ -256,7 +257,7 @@ class _PrepaidWalletTopupScreenState extends State<PrepaidWalletTopupScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.phone_android_rounded, color: Colors.purple, size: 20),
+                  const Icon(Icons.phone_android_rounded, color: Colors.blue, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

@@ -47,7 +47,8 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
       } else {
         setState(() {
           _submitting = false;
-          _error = 'Failed to submit application. Please try again.';
+          _error = prov.submitError ??
+              'Failed to submit application. Please try again.';
         });
       }
     } catch (e) {
@@ -147,7 +148,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
         width: double.infinity,
         child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green,
+            backgroundColor: const Color(0xFF111111),
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
